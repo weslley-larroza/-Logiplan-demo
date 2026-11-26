@@ -3,1220 +3,1108 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>LogiPlan Pro // Otimização de Carga (Demo)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <meta name="theme-color" content="#1E2A32">
+  <title>LogiPlan · Planejamento 3D de carga (demo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
   <style>
-    /* *** TEMA CORPORATIVO PROFISSIONAL (AZUL/GRAFITE) *** */
+    /* ===== Tokens =====
+       Chapa: aço frio de carroceria. Asfalto: barra e texto forte.
+       Sinal: âmbar de sinalização viária, usado só na ação principal e no medidor. */
     :root {
-      --color-primary: #0056b3; /* Azul Profundo */
-      --color-primary-light: #e6f0ff; /* Fundo de destaque suave */
-      --color-success: #28a745;
-      --color-background: #f0f4f8; /* Fundo Geral */
-      --color-card-bg: #ffffff;
-      --color-border: #d1dbe5;
-      --color-text-dark: #212529;
-      --color-text-muted: #6c757d;
-      --spacing-unit: 8px;
-      --color-danger: #dc3545;
-      --color-danger-light: #f8d7da;
-      --color-demo: #6f42c1;
-      --color-demo-light: #f1e9fb;
-      --font-main: 'Inter', sans-serif;
+      --asfalto: #1E2A32;
+      --asfalto-2: #2B3A44;
+      --chapa: #E8ECEF;
+      --painel: #FFFFFF;
+      --linha: #D3DAE0;
+      --texto: #1E2A32;
+      --texto-2: #55636D;
+      --sinal: #F2B705;
+      --sinal-escuro: #C99700;
+      --ok: #2E7D4F;
+      --atencao: #B7791F;
+      --alerta: #C2372C;
+      --alerta-fundo: #FBEAE8;
+      --foco: #1F6FB2;
+
+      --f-ui: 'Barlow', system-ui, sans-serif;
+      --f-num: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
+
+      --r-sm: 4px;
+      --r-md: 8px;
+      --gap: 16px;
     }
+
     * { box-sizing: border-box; }
-    body { font-family: var(--font-main); margin: 0; padding: calc(2 * var(--spacing-unit)); line-height: 1.5; color: var(--color-text-dark); background-color: var(--color-background); }
-
-    /* 0. FAIXA DE MODO DEMONSTRAÇÃO */
-    .demo-banner {
-        display: flex; align-items: center; gap: 10px;
-        background: var(--color-demo-light); color: var(--color-demo);
-        border: 1px solid var(--color-demo); border-radius: 6px;
-        padding: 8px 14px; font-size: 13px; font-weight: 600;
-        margin-bottom: calc(2 * var(--spacing-unit));
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; font-family: var(--f-ui); font-size: 15px; line-height: 1.5;
+      color: var(--texto); background: var(--chapa);
+      font-variant-numeric: tabular-nums;
     }
-    .demo-banner i { font-size: 16px; }
-    .demo-banner .badge-tag {
-        background: var(--color-demo); color: #fff; font-size: 10px; font-weight: 800;
-        letter-spacing: 0.5px; padding: 2px 8px; border-radius: 10px; text-transform: uppercase;
-    }
+    button, input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-    /* 1. HEADER & TÍTULOS */
-    header {
-        display: flex; justify-content: space-between; align-items: center; gap: calc(2 * var(--spacing-unit)); flex-wrap: wrap;
-        margin-bottom: calc(3 * var(--spacing-unit)); padding-bottom: var(--spacing-unit); border-bottom: 3px solid var(--color-primary);
+    /* ===== Barra superior ===== */
+    .topbar {
+      background: var(--asfalto); color: #fff;
+      display: flex; align-items: center; gap: var(--gap); flex-wrap: wrap;
+      padding: 10px 24px; position: sticky; top: 0; z-index: 20;
     }
-    h1 { margin: 0; font-size: 28px; color: var(--color-primary); font-weight: 800; }
-    p.lead { margin: 3px 0 0; color: var(--color-text-muted); font-size: 14px; }
-    .header-actions { display: flex; gap: var(--spacing-unit); flex-wrap: wrap; }
+    .marca { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+    .marca-logo {
+      width: 34px; height: 34px; border-radius: var(--r-sm);
+      background: var(--sinal); color: var(--asfalto);
+      display: grid; place-items: center; font-size: 19px;
+    }
+    .marca h1 { margin: 0; font-family: var(--f-num); font-size: 22px; font-weight: 700; letter-spacing: .01em; line-height: 1; }
+    .marca p { margin: 2px 0 0; font-size: 13px; color: #B9C4CC; line-height: 1; }
+    .tag-demo {
+      font-size: 12px; font-weight: 600; color: var(--sinal);
+      border: 1px solid rgba(242,183,5,.5); border-radius: 999px; padding: 2px 10px;
+      cursor: help;
+    }
+    .acoes-topo { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* 2. BOTÕES (Estilo Bootstrap Aprimorado) */
+    /* ===== Botões ===== */
     .btn {
-        padding: 10px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; transition: all 0.2s;
-        display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 8px;
+      min-height: 38px; padding: 0 14px; border-radius: var(--r-sm);
+      border: 1px solid transparent; background: none; cursor: pointer;
+      font-weight: 600; font-size: 14px; white-space: nowrap;
+      transition: background-color .15s, border-color .15s;
     }
-    .btn-primary { background: var(--color-primary); border-color: var(--color-primary); }
-    .btn-primary:hover { background: #004085; border-color: #004085; transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0, 86, 179, 0.2); }
-    .btn-secondary { background: var(--color-text-muted); border-color: var(--color-text-muted); }
-    .btn-secondary:hover { background: #5a6268; border-color: #5a6268; }
-    .btn-ghost { background: transparent; color: var(--color-primary); border: 1px solid var(--color-primary); }
-    .btn-ghost:hover { background: var(--color-primary-light); color: var(--color-primary); }
+    .btn i { font-size: 16px; }
+    .btn-principal { background: var(--sinal); color: var(--asfalto); }
+    .btn-principal:hover { background: var(--sinal-escuro); }
+    .btn-escuro { color: #E3E9ED; border-color: #4A5A65; }
+    .btn-escuro:hover { background: var(--asfalto-2); border-color: #6B7C88; }
+    .btn-linha { color: var(--texto); border-color: var(--linha); background: var(--painel); }
+    .btn-linha:hover { border-color: var(--texto-2); }
+    .btn-texto { color: var(--texto-2); padding: 0 8px; }
+    .btn-texto:hover { color: var(--texto); background: var(--chapa); }
+    .btn[disabled] { opacity: .6; cursor: progress; }
 
-    /* 3. CARTÕES (Card Style) */
-    .card {
-        background: var(--color-card-bg); border: 1px solid var(--color-border); border-radius: 8px; padding: calc(1.5 * var(--spacing-unit));
-        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    /* ===== Layout ===== */
+    .app {
+      display: grid; grid-template-columns: 300px minmax(0, 1fr);
+      gap: var(--gap); padding: var(--gap) 24px 24px; max-width: 1600px; margin: 0 auto;
     }
-
-    /* 4. LAYOUT GRID */
-    .top-controls-group {
-        display: grid; grid-template-columns: 1.5fr 1fr auto;
-        gap: calc(2 * var(--spacing-unit)); margin-bottom: calc(3 * var(--spacing-unit)); align-items: stretch;
+    .painel { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--r-md); }
+    .painel-cab {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px 0;
     }
-    .main-layout-grid {
-        display: grid;
-        grid-template-columns: 1.5fr 1fr;
-        gap: calc(2 * var(--spacing-unit)); margin-top: calc(2 * var(--spacing-unit));
+    .painel-cab h2 { margin: 0; font-family: var(--f-num); font-size: 18px; font-weight: 600; }
+    .painel-cab .sub { color: var(--texto-2); font-size: 13px; }
+
+    /* ===== Seleção de veículo ===== */
+    .veiculos { list-style: none; margin: 0; padding: 12px; display: grid; gap: 6px; }
+    .veiculo input { position: absolute; opacity: 0; pointer-events: none; }
+    .veiculo label {
+      display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 2px 10px;
+      padding: 10px 12px; border: 1px solid var(--linha); border-radius: var(--r-sm);
+      cursor: pointer; transition: border-color .15s, background-color .15s;
     }
+    .veiculo label:hover { border-color: var(--texto-2); }
+    .veiculo i { grid-row: span 2; font-size: 20px; color: var(--texto-2); }
+    .veiculo .nome { font-weight: 600; }
+    .veiculo .limite { font-family: var(--f-num); font-weight: 600; color: var(--texto-2); }
+    .veiculo .dims { grid-column: 2 / 4; font-size: 13px; color: var(--texto-2); }
+    .veiculo input:checked + label { border-color: var(--asfalto); background: #F4F6F8; box-shadow: inset 3px 0 0 var(--sinal); }
+    .veiculo input:checked + label i { color: var(--asfalto); }
+    .veiculo input:focus-visible + label { outline: 2px solid var(--foco); outline-offset: 2px; }
 
-    /* 5. ESTATÍSTICAS */
-    .stats {
-        padding: calc(1.5 * var(--spacing-unit)); background: var(--color-primary-light); border: 1px solid var(--color-primary);
-        font-size: 13px; height: fit-content; min-width: 220px; max-width: 350px;
+    .dimensoes { padding: 0 16px 16px; }
+    .dimensoes fieldset { border: 0; margin: 0; padding: 0; }
+    .dimensoes legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+    .dimensoes .hint { font-size: 13px; color: var(--texto-2); margin: 0 0 8px; }
+    .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .campo label { display: block; font-size: 12px; color: var(--texto-2); margin-bottom: 2px; }
+    .campo input, .tabela input {
+      width: 100%; min-height: 36px; padding: 6px 8px;
+      border: 1px solid var(--linha); border-radius: var(--r-sm); background: var(--painel);
     }
-    .stats strong { color: var(--color-primary); font-weight: 700; }
-    .stats p, .stats span { margin: 6px 0 0 0; }
-    .stats p { font-weight: 600; border-top: 1px dashed var(--color-border); padding-top: 6px; }
+    .campo input:disabled { background: var(--chapa); color: var(--texto-2); border-color: transparent; }
+    .campo input:focus-visible, .tabela input:focus-visible { outline: 2px solid var(--foco); outline-offset: 0; border-color: var(--foco); }
 
-    /* 6. INPUTS E CONTROLES */
-    label { font-weight: 600; font-size: 13px; color: var(--color-text-dark); display: block; margin-bottom: 4px; }
-    .input-group { display:flex; gap: var(--spacing-unit); margin-top: 4px; }
-    input[type="number"], input[type="text"], select {
-        padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 4px; font-size: 13px; width: 100%;
+    /* ===== Visualização 3D (peça central) ===== */
+    .principal { display: grid; gap: var(--gap); min-width: 0; }
+    .visor { position: relative; overflow: hidden; }
+    .visor-cab { padding-bottom: 4px; }
+    #plot-area { height: min(54vh, 520px); min-height: 340px; }
+    .visor-vazio, .visor-carregando {
+      position: absolute; inset: 52px 0 0; display: none;
+      flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      text-align: center; padding: 24px; background: rgba(255,255,255,.92);
     }
-    .controls input[type="number"] { width: 100px; }
+    .visor-vazio.ativo, .visor-carregando.ativo { display: flex; }
+    .visor-vazio i { font-size: 40px; color: var(--texto-2); }
+    .visor-vazio p { margin: 0; max-width: 42ch; color: var(--texto-2); }
+    .visor-vazio strong { color: var(--texto); font-size: 17px; }
+    .giro { width: 28px; height: 28px; border: 3px solid var(--linha); border-top-color: var(--asfalto); border-radius: 50%; animation: giro .8s linear infinite; }
+    @keyframes giro { to { transform: rotate(360deg); } }
 
-    /* 7. VISUALIZAÇÃO 3D */
-    #plot-area { height: 75vh; }
-
-    /* 8. TABELA DE PRODUTOS (Mais Compacta) */
-    table { font-size: 12px; border-collapse: collapse; width: 100%; }
-    th, td { padding: 8px; border-bottom: 1px solid var(--color-border); vertical-align: middle; }
-    th { font-size: 10px; text-transform: uppercase; background-color: var(--color-primary-light); color: var(--color-primary); }
-
-    /* Inputs na tabela (compactos e sem borda aparente) */
-    #products_table input[type="number"], #products_table input[type="text"] {
-        padding: 4px;
-        font-size: 12px;
-        height: 28px;
-        border: 1px solid transparent;
-        transition: border-color 0.1s;
+    /* Medidor de carga: o elemento que dá identidade à ferramenta */
+    .medidor {
+      display: grid; grid-template-columns: 1fr 1fr auto; gap: 20px 28px; align-items: end;
+      padding: 14px 16px 16px; border-top: 1px solid var(--linha); background: #FAFBFC;
     }
-    #products_table input[type="number"]:focus, #products_table input[type="text"]:focus {
-        border-color: var(--color-primary);
-        background-color: var(--color-primary-light);
+    .gauge-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+    .gauge-topo span { font-size: 13px; color: var(--texto-2); }
+    .gauge-topo strong { font-family: var(--f-num); font-size: 26px; font-weight: 700; line-height: 1; }
+    .gauge-topo small { font-family: var(--f-num); font-size: 15px; font-weight: 500; color: var(--texto-2); }
+    .gauge {
+      position: relative; height: 14px; border-radius: 2px; overflow: visible;
+      background:
+        repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(30,42,50,.18) calc(10% - 1px) 10%),
+        #E3E8EC;
     }
-    #products_table input[name="code"] { width: 60px; text-align: center; }
-    #products_table input[name="description"] { width: 100%; min-width: 130px; }
-
-    /* Largura das colunas de quantidade/capacidade */
-    #products_table input[name="quantity_und"],
-    #products_table input[name="capacity_per_stack"],
-    #products_table input[name="max_stack"] { width: 60px; text-align: center; }
-
-    /* 9. AÇÕES DA LINHA (Ícones) — CORRIGIDO: botões antes ficavam com 12px de largura, ilegíveis */
-    .row-actions { white-space: nowrap; text-align: center; }
-    .row-actions button {
-        width: 32px; height: 28px; padding: 0; margin: 0 2px; border-radius: 4px;
-        display: inline-flex; align-items: center; justify-content: center;
-        transition: background-color 0.15s;
+    .gauge-barra {
+      position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 2px;
+      background: var(--asfalto); transition: width .5s cubic-bezier(.2,.7,.2,1), background-color .3s;
     }
-    .btn-icon-detail { color: var(--color-primary); background: none; border: none; }
-    .btn-icon-detail:hover { color: #fff; background: var(--color-primary); }
-    .btn-icon-edit { color: #856404; background: none; border: none; }
-    .btn-icon-edit:hover { color: #fff; background: #e0a800; }
-    .btn-icon-remove { color: var(--color-danger); background: none; border: none; }
-    .btn-icon-remove:hover { color: #fff; background: var(--color-danger); }
+    .gauge[data-estado="atencao"] .gauge-barra { background: var(--atencao); }
+    .gauge[data-estado="alerta"] .gauge-barra { background: var(--alerta); }
+    .gauge-limite { position: absolute; top: -4px; bottom: -4px; right: 0; width: 3px; background: var(--sinal); border-radius: 1px; }
+    .gauge-rodape { display: flex; justify-content: space-between; font-size: 12px; color: var(--texto-2); margin-top: 4px; }
+    .contagem { display: flex; gap: 24px; }
+    .contagem div { display: grid; }
+    .contagem span { font-size: 13px; color: var(--texto-2); }
+    .contagem strong { font-family: var(--f-num); font-size: 26px; font-weight: 700; line-height: 1.1; }
+    .contagem .ruim { color: var(--alerta); }
 
-    /* 10. RODAPÉ */
-    footer { font-size: 12px; color: var(--color-text-muted); margin-top: 24px; text-align: center; }
-
-    /* 11. SPINNER/LOADING */
-    .btn-loading {
-        pointer-events: none;
-        opacity: 0.7;
+    .aviso {
+      display: none; align-items: flex-start; gap: 10px; margin: 0 16px 16px;
+      padding: 10px 12px; border-radius: var(--r-sm);
+      background: var(--alerta-fundo); color: #7A1F17; border-left: 3px solid var(--alerta);
+      font-size: 14px;
     }
-    .plot-loading-overlay {
-        position: absolute;
-        top: 0; left: 0; right: 0; bottom: 0;
-        background: rgba(255, 255, 255, 0.85);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        z-index: 100;
-        color: var(--color-primary);
-        font-size: 1.2rem;
-        font-weight: 600;
-        border-radius: 8px;
-    }
+    .aviso.ativo { display: flex; }
+    .aviso i { font-size: 18px; color: var(--alerta); margin-top: 1px; }
+    .aviso ul { margin: 4px 0 0; padding-left: 18px; }
 
-    /* Responsividade */
-    @media (max-width: 1150px) {
-        .main-layout-grid { grid-template-columns: 1fr; }
-        .top-controls-group { grid-template-columns: 1fr; }
+    /* ===== Tabela de itens ===== */
+    .tabela-wrap { overflow-x: auto; padding: 8px 0 0; position: relative; }
+    .tabela { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 820px; }
+    .tabela th {
+      text-align: left; font-weight: 600; font-size: 13px; color: var(--texto-2);
+      padding: 8px 10px; border-bottom: 1px solid var(--linha); white-space: nowrap;
+    }
+    .tabela td { padding: 6px 10px; border-bottom: 1px solid #EDF0F2; vertical-align: middle; }
+    .tabela tbody tr:hover { background: #FAFBFC; }
+    .tabela .num { text-align: right; }
+    .tabela input[type="number"] { text-align: right; width: 76px; }
+    .tabela input[name="code"] { width: 92px; text-transform: uppercase; }
+    .tabela input[name="description"] { min-width: 260px; }
+    .tabela input.achou { border-color: var(--ok); background: #EEF7F1; }
+    .tabela input.nao-achou { border-color: var(--alerta); background: var(--alerta-fundo); }
+    .cor { width: 12px; height: 28px; border-radius: 2px; display: block; }
+    .pilhas { font-family: var(--f-num); font-size: 17px; font-weight: 700; }
+    .bloco { font-size: 13px; color: var(--texto-2); white-space: nowrap; }
+    .bloco b { color: var(--texto); font-weight: 600; }
+    .acoes-linha { white-space: nowrap; text-align: right; }
+    .icone {
+      width: 34px; height: 34px; display: inline-grid; place-items: center;
+      border: 0; background: none; border-radius: var(--r-sm); color: var(--texto-2); cursor: pointer;
+    }
+    .icone:hover { background: var(--chapa); color: var(--texto); }
+    .icone.remover:hover { background: var(--alerta-fundo); color: var(--alerta); }
+    .tabela-vazia td { text-align: center; color: var(--texto-2); padding: 28px 10px; }
+    .rodape-tabela {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 12px 16px 14px;
+    }
+    .dica { margin: 0; font-size: 13px; color: var(--texto-2); }
+    .dica code { white-space: nowrap; font-size: 12px; background: var(--chapa); padding: 1px 5px; border-radius: 3px; color: var(--texto); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+      display: none; align-items: center; gap: 14px; z-index: 50;
+      background: var(--asfalto); color: #fff; padding: 10px 12px 10px 16px; border-radius: var(--r-sm);
+      box-shadow: 0 10px 30px rgba(30,42,50,.3); font-size: 14px; max-width: calc(100vw - 32px);
+    }
+    .toast.ativo { display: flex; }
+    .toast button { background: none; border: 0; color: var(--sinal); font-weight: 600; cursor: pointer; padding: 6px 8px; border-radius: var(--r-sm); }
+    .toast button:hover { background: var(--asfalto-2); }
+
+    footer { text-align: center; font-size: 13px; color: var(--texto-2); padding: 0 24px 24px; }
+
+    /* ===== Diálogo de edição ===== */
+    dialog {
+      width: min(520px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: var(--r-md);
+      box-shadow: 0 24px 60px rgba(30,42,50,.3); color: var(--texto);
+    }
+    dialog::backdrop { background: rgba(30,42,50,.55); }
+    .dlg-cab { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px 0; }
+    .dlg-cab h2 { margin: 0; font-family: var(--f-num); font-size: 20px; font-weight: 600; }
+    .dlg-corpo { padding: 12px 20px 4px; display: grid; gap: 14px; }
+    .dlg-corpo .item-nome { margin: 0; color: var(--texto-2); }
+    .dlg-resumo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 10px 12px; background: var(--chapa); border-radius: var(--r-sm); }
+    .dlg-resumo span { display: block; font-size: 12px; color: var(--texto-2); }
+    .dlg-resumo strong { font-family: var(--f-num); font-size: 18px; }
+    .erro { margin: 0; color: var(--alerta); font-size: 14px; min-height: 1.5em; }
+    .dlg-rodape { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 18px; }
+
+    /* ===== Responsivo ===== */
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: minmax(0, 1fr); }
+      .lateral { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+      .veiculos { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .topbar { padding: 10px 14px; }
+      .app { padding: 12px; }
+      .lateral { grid-template-columns: minmax(0, 1fr); }
+      .visor-cab .sub { display: none; }
+      .painel, .principal { min-width: 0; }
+      .medidor { grid-template-columns: 1fr; }
+      #plot-area { height: 42vh; min-height: 280px; }
+      .acoes-topo .btn span { display: none; }
+      .acoes-topo .btn-principal span { display: inline; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition: none !important; animation-duration: 0s !important; }
     }
   </style>
 </head>
 <body>
 
-  <div class="demo-banner">
-    <i class="bi bi-play-circle-fill"></i>
-    <span class="badge-tag">Demo</span>
-    <span>Esta página roda em modo demonstrativo: os dados de produtos são carregados de uma amostra local (não há conexão com banco de dados). Use os botões abaixo para testar o planejamento de carga.</span>
-  </div>
-
-  <header>
-    <div>
-      <h1><i class="bi bi-truck-flatbed"></i> LogiPlan Pro</h1>
-      <p class="lead">Otimização 3D para Transporte e Armazenamento</p>
+  <header class="topbar">
+    <div class="marca">
+      <div class="marca-logo" aria-hidden="true"><i class="bi bi-boxes"></i></div>
+      <div>
+        <h1>LogiPlan</h1>
+        <p>Planejamento 3D de carga</p>
+      </div>
+      <span class="tag-demo" title="Modo demonstração: os produtos vêm de uma amostra local, sem banco de dados.">Demo</span>
     </div>
-    <div class="header-actions">
-      <button class="btn btn-primary" id="plan-btn"><i class="bi bi-play-fill"></i> Gerar Planejamento</button>
-      <button class="btn btn-secondary" id="load-sample-btn"><i class="bi bi-database-fill"></i> Carregar Exemplo</button>
-      <button class="btn btn-secondary" id="clear-rows"><i class="bi bi-trash"></i> Limpar Dados</button>
-      <button class="btn btn-ghost" id="download-sample"><i class="bi bi-download"></i> Modelo CSV</button>
+    <div class="acoes-topo">
+      <button type="button" class="btn btn-escuro" id="import-csv"><i class="bi bi-upload" aria-hidden="true"></i><span>Importar CSV</span></button>
+      <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+      <button type="button" class="btn btn-escuro" id="download-sample"><i class="bi bi-filetype-csv" aria-hidden="true"></i><span>Modelo CSV</span></button>
+      <button type="button" class="btn btn-escuro" id="load-sample-btn"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span>Carregar exemplo</span></button>
+      <button type="button" class="btn btn-principal" id="plan-btn"><i class="bi bi-play-fill" aria-hidden="true"></i><span>Calcular carga</span></button>
     </div>
   </header>
 
-  <div class="top-controls-group">
-    <div class="controls-section card">
-        <div class="controls">
-          <div style="flex-grow:1;">
-            <label for="container_type"><i class="bi bi-truck"></i> Tipo de Espaço/Veículo</label>
-            <select id="container_type" onchange="updateContainerDimensions(); planCargo();">
-                <option value="custom">Espaço Personalizado (99.999 Kg Limite)</option>
-                <option value="carreta">Carreta Simples (12.5x2.50x2.58m)</option>
-                <option value="vanderleia">Carreta Vanderleia (15.0x2.50x2.58m)</option>
-                <option value="truck">Caminhão Truck (8.0x2.32x2.10m)</option>
-                <option value="rodo" selected>Rodo-trem (2x 12.5x2.50x2.58m)</option>
-            </select>
+  <main class="app">
+    <!-- Coluna lateral: onde a carga vai -->
+    <aside class="lateral painel" aria-labelledby="titulo-veiculo">
+      <div>
+        <div class="painel-cab"><h2 id="titulo-veiculo">Veículo ou espaço</h2></div>
+        <ul class="veiculos" id="vehicle-list" role="radiogroup" aria-labelledby="titulo-veiculo"></ul>
+      </div>
+      <div class="dimensoes">
+        <fieldset>
+          <legend>Medidas internas (m)</legend>
+          <p class="hint" id="dims-hint">Medidas fixas do veículo escolhido.</p>
+          <div class="trio">
+            <div class="campo"><label for="container_length">Comprimento</label><input id="container_length" type="number" inputmode="decimal" step="0.1" min="0.1" value="12.5"></div>
+            <div class="campo"><label for="container_width">Largura</label><input id="container_width" type="number" inputmode="decimal" step="0.1" min="0.1" value="2.5"></div>
+            <div class="campo"><label for="container_height">Altura</label><input id="container_height" type="number" inputmode="decimal" step="0.01" min="0.1" value="2.58"></div>
           </div>
-          <div style="flex-grow:1; margin-top: 10px;">
-            <label for="container_length"><i class="bi bi-box-seam"></i> Dimensões do Espaço (Comprimento / Largura / Altura em metros)</label>
-            <div class="input-group">
-              <input id="container_length" type="number" value="7.0" step="0.1" title="Comprimento (m)">
-              <input id="container_width" type="number" value="2.60" step="0.1" title="Largura (m)">
-              <input id="container_height" type="number" value="2.60" step="0.01" title="Altura (m)">
-            </div>
+        </fieldset>
+      </div>
+    </aside>
+
+    <div class="principal">
+      <!-- Peça central: a carga em 3D e o medidor -->
+      <section class="painel visor" aria-labelledby="titulo-visor">
+        <div class="painel-cab visor-cab">
+          <h2 id="titulo-visor">Arranjo da carga</h2>
+          <span class="sub" id="visor-sub">Arraste para girar · role para aproximar</span>
+        </div>
+        <div id="plot-area" role="img" aria-label="Visualização 3D do arranjo da carga"></div>
+        <div class="visor-vazio" id="plot-empty">
+          <i class="bi bi-box-seam" aria-hidden="true"></i>
+          <strong>Nenhum item para carregar</strong>
+          <p>Adicione itens na lista abaixo ou carregue o exemplo para ver o arranjo no veículo.</p>
+          <button type="button" class="btn btn-linha" data-action="sample"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>Carregar exemplo</button>
+        </div>
+        <div class="visor-carregando" id="plot-loading-overlay" aria-hidden="true">
+          <div class="giro"></div>
+          <span>Calculando o arranjo…</span>
+        </div>
+
+        <div class="medidor" id="stats" aria-live="polite">
+          <div>
+            <div class="gauge-topo"><span>Volume ocupado</span><strong id="vol-pct">0%</strong></div>
+            <div class="gauge" id="vol-gauge"><div class="gauge-barra"></div></div>
+            <div class="gauge-rodape"><span id="vol-used">0,00 m³</span><span id="vol-cap">de 0,00 m³</span></div>
+          </div>
+          <div>
+            <div class="gauge-topo"><span>Peso carregado</span><strong id="peso-val">0 <small>kg</small></strong></div>
+            <div class="gauge" id="peso-gauge"><div class="gauge-barra"></div><div class="gauge-limite" title="Limite do veículo"></div></div>
+            <div class="gauge-rodape"><span id="peso-pct">0% do limite</span><span id="peso-cap">limite 0 kg</span></div>
+          </div>
+          <div class="contagem">
+            <div><span>Pilhas no veículo</span><strong id="pilhas-val">0 / 0</strong></div>
+            <div><span>Ficaram de fora</span><strong id="sobras-val">0</strong></div>
           </div>
         </div>
-    </div>
+        <div class="aviso" id="aviso" role="alert"></div>
+      </section>
 
-    <div class="stats" id="stats"></div>
-
-    <div class="context-list-container">
-        <div id="context-list" class="card" style="padding: 10px 15px;">
-            <strong style="display: block; margin-bottom: 5px;"><i class="bi bi-info-circle"></i> Contextos de Uso:</strong>
-            <small class="text-muted">
-                <ul style="margin-bottom: 0;">
-                  <li>Veículo: Caminhão, Contêiner, Van.</li>
-                  <li>Armazém: Prateleira, Rack, Área de Picking.</li>
-                </ul>
-            </small>
+      <!-- Lista de itens -->
+      <section class="painel" aria-labelledby="titulo-itens">
+        <div class="painel-cab">
+          <h2 id="titulo-itens">Itens da carga</h2>
+          <button type="button" class="btn btn-texto" id="clear-rows"><i class="bi bi-trash3" aria-hidden="true"></i>Limpar lista</button>
         </div>
-    </div>
-  </div>
-
-  <div class="main-layout-grid">
-
-    <div id="plot-area-container" style="position: relative;">
-        <div id="plot-area" class="card" style="padding: 0; min-height: 400px;"></div>
-        <div id="plot-loading-overlay" class="plot-loading-overlay" style="display: none;">
-            <div class="spinner-border text-primary" role="status">
-                <span class="visually-hidden">Calculando...</span>
-            </div>
-            <span style="margin-left: 10px;">Calculando Cubagem 3D...</span>
-        </div>
-    </div>
-
-    <div class="form-and-stats-container">
-        <div class="form-column">
-            <form id="products_form" onsubmit="event.preventDefault(); planCargo();">
-
-                <div class="card" style="padding:0; overflow: hidden; border: 1px solid var(--color-border);">
-
-                    <div style="max-height: 500px; overflow-y: auto; overflow-x: auto;">
-                        <table id="products_table" aria-label="Produtos" style="width:100%; border-collapse: separate; border-spacing: 0;">
-                            <thead style="position: sticky; top: 0; background-color: var(--color-card-bg); z-index: 10;">
-                                <tr>
-                                    <th style="width:60px; border-bottom: 2px solid var(--color-border);">CÓD.</th>
-                                    <th style="width:120px; border-bottom: 2px solid var(--color-border);">DESCRIÇÃO</th>
-                                    <th style="width:80px; border-bottom: 2px solid var(--color-border);" title="informe a quantidade total em unidades">QTD.UND</th>
-                                    <th style="width:90px; border-bottom: 2px solid var(--color-border);" title="Quantidade que cabe em um palete">CAPACIDADE/PALETE</th>
-                                    <th style="width:90px; border-bottom: 2px solid var(--color-border);" title="Total de paletes deste material">TOTAL PALETES</th>
-                                    <th style="width:90px; border-bottom: 2px solid var(--color-border);" title="Máximo de Empilhamento Físico">EMPILHAMENTO MÁX</th>
-                                    <th style="width:110px; border-bottom: 2px solid var(--color-border);">AÇÕES</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
-                    <button type="button" class="btn btn-ghost" onclick="addRow()"><i class="bi bi-plus-circle"></i> Adicionar Item</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-grid-3x3-gap"></i> Executar Planejamento</button>
-                </div>
-                <p class="text-muted small" style="margin-top:8px;"><i class="bi bi-lightbulb"></i> Dica: digite um dos códigos de exemplo no campo <strong>CÓD.</strong> (ex.: <code>P001</code>, <code>C002</code>, <code>PAL-A</code>) para ver o preenchimento automático simulado.</p>
-            </form>
-        </div>
-    </div>
-
-  </div>
-
-
-  <footer>LogiPlan Pro v3.5 — Demo | Desenvolvido para máxima eficiência logística.</footer>
-
-  <div class="modal fade" id="editPalletModal" tabindex="-1" aria-labelledby="editPalletModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-      <div class="modal-content">
-        <div class="modal-header">
-          <h5 class="modal-title" id="editPalletModalLabel"><i class="bi bi-rulers"></i> Editar Dimensões do Bloco de Cubagem / Palete</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <form id="pallet-edit-form">
-            <input type="hidden" id="editing-row-id">
-
-            <div class="mb-3">
-              <label for="modal-code" class="form-label">Item:</label>
-              <input type="text" class="form-control" id="modal-code" disabled>
-            </div>
-
-            <div class="row">
-              <div class="col-md-4 mb-3">
-                <label for="modal-pallet-length" class="form-label">Comprimento (L) em m:</label>
-                <input type="number" step="0.01" min="0.01" class="form-control" id="modal-pallet-length" required>
-              </div>
-              <div class="col-md-4 mb-3">
-                <label for="modal-pallet-width" class="form-label">Largura (W) em m:</label>
-                <input type="number" step="0.01" min="0.01" class="form-control" id="modal-pallet-width" required>
-              </div>
-              <div class="col-md-4 mb-3">
-                <label for="modal-pallet-height" class="form-label">Altura (H) em m:</label>
-                <input type="number" step="0.01" min="0.01" class="form-control" id="modal-pallet-height" required>
-              </div>
-            </div>
-
-            <div class="row">
-              <div class="col-md-6 mb-3">
-                <label for="modal-und-weight" class="form-label"><i class="bi bi-currency-dollar"></i> Peso por Unidade (Kg):</label>
-                <input type="number" step="1" min="1" class="form-control" id="modal-und-weight" required>
-              </div>
-            </div>
-            <p class="text-info small"><i class="bi bi-lightbulb"></i> Estas são as dimensões e peso de **uma única unidade de cubagem** (Palete completo ou Pilha de Caixas).</p>
-          </form>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-          <button type="button" class="btn btn-primary" onclick="savePalletDimensions()"><i class="bi bi-save"></i> Salvar e Atualizar</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal fade" id="viewPalletModal" tabindex="-1" aria-labelledby="viewPalletModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="viewPalletModalLabel"><i class="bi bi-box"></i> Detalhes do Bloco de Cubagem</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <div id="pallet-details-content">
+        <form id="products_form" novalidate>
+          <div class="tabela-wrap">
+            <table class="tabela" id="products_table">
+              <thead>
+                <tr>
+                  <th scope="col"><span class="sr-only">Cor no 3D</span></th>
+                  <th scope="col">Código</th>
+                  <th scope="col">Descrição</th>
+                  <th scope="col" class="num" title="Quantidade total em unidades">Qtd. (und)</th>
+                  <th scope="col" class="num" title="Unidades que cabem em um palete ou pilha">Und por pilha</th>
+                  <th scope="col" class="num" title="Calculado: quantidade ÷ und por pilha">Pilhas</th>
+                  <th scope="col" class="num" title="Máximo de paletes empilhados um sobre o outro">Empilha até</th>
+                  <th scope="col">Bloco (C × L × A · peso)</th>
+                  <th scope="col"><span class="sr-only">Ações</span></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
           </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
-      </div>
+          <div class="rodape-tabela">
+            <button type="button" class="btn btn-linha" id="add-row"><i class="bi bi-plus-lg" aria-hidden="true"></i>Adicionar item</button>
+            <p class="dica">Digite um código de exemplo para preencher a linha: <code>PAL-A</code> <code>CX-B</code> <code>VAZIO</code> <code>P001</code> <code>C002</code></p>
+          </div>
+          <p class="sr-only" id="lookup-status" aria-live="polite"></p>
+        </form>
+      </section>
     </div>
-  </div>
-</div>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="https://cdn.plot.ly/plotly-2.24.0.min.js"></script>
+  </main>
 
-    <script>
-    // --- DEFINIÇÕES DE VARIÁVEIS PARA USO DO JAVASCRIPT/PLOTLY ---
-    const PRIMARY_COLOR = '#007bff';
-    const BORDER_COLOR = '#444';
-    const TEXT_DARK_COLOR = '#212529';
-    const SUCCESS_COLOR = '#28a745';
-    const DANGER_COLOR = '#dc3545';
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button type="button" id="toast-undo">Desfazer</button></div>
+
+  <footer>LogiPlan v3.6 · demonstração sem conexão com banco de dados</footer>
+
+  <!-- Edição do bloco de cubagem -->
+  <dialog id="editPalletModal" aria-labelledby="dlg-titulo">
+    <form method="dialog" id="pallet-edit-form" novalidate>
+      <div class="dlg-cab">
+        <h2 id="dlg-titulo">Medidas do bloco</h2>
+        <button type="button" class="icone" data-close aria-label="Fechar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      </div>
+      <div class="dlg-corpo">
+        <p class="item-nome" id="modal-code"></p>
+        <input type="hidden" id="editing-row-id">
+        <div class="trio">
+          <div class="campo"><label for="modal-pallet-length">Comprimento (m)</label><input type="number" inputmode="decimal" step="0.01" min="0.01" id="modal-pallet-length" required></div>
+          <div class="campo"><label for="modal-pallet-width">Largura (m)</label><input type="number" inputmode="decimal" step="0.01" min="0.01" id="modal-pallet-width" required></div>
+          <div class="campo"><label for="modal-pallet-height">Altura (m)</label><input type="number" inputmode="decimal" step="0.01" min="0.01" id="modal-pallet-height" required></div>
+        </div>
+        <div class="campo" style="max-width: 50%;"><label for="modal-und-weight">Peso por unidade (kg)</label><input type="number" inputmode="decimal" step="0.1" min="0.1" id="modal-und-weight" required></div>
+        <div class="dlg-resumo" aria-live="polite">
+          <div><span>Peso do bloco</span><strong id="sum-peso">0 kg</strong></div>
+          <div><span>Volume do bloco</span><strong id="sum-vol">0 m³</strong></div>
+          <div><span>Pilha máxima</span><strong id="sum-alt">0 m</strong></div>
+        </div>
+        <p class="hint" style="margin:0; font-size:13px; color:var(--texto-2);">Um bloco é um palete completo ou uma pilha de caixas.</p>
+        <p class="erro" id="modal-error" role="alert"></p>
+      </div>
+      <div class="dlg-rodape">
+        <button type="button" class="btn btn-linha" data-close>Cancelar</button>
+        <button type="submit" class="btn btn-principal" value="save"><i class="bi bi-check-lg" aria-hidden="true"></i>Salvar medidas</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.plot.ly/plotly-2.24.0.min.js"></script>
+  <script>
+    // ---------- Constantes ----------
+    const COR_TEXTO = '#1E2A32';
+    const COR_ESTRUTURA = '#1E2A32';
+    const COR_ALERTA = '#C2372C';
     const EPSILON = 1e-6;
     const RESOLUTION_STEP = 0.05;
-
-    let rowCounter = 0;
     const DEFAULT_PALLET_H = 1.2;
     const DEFAULT_UND_WEIGHT = 10;
 
-    // --- MODO DEMONSTRAÇÃO: catálogo local simulando uma base de produtos ---
-    // Em produção, isso seria substituído por uma chamada real à API/banco de dados.
+    // Paleta da carga: tons de embalagem e etiqueta, distinguíveis entre si
+    const CARGO_PALETTE = ["#2F6F8F", "#E0A526", "#6A9A4B", "#B5523B", "#7B5EA7", "#3A9C9C", "#C77D3A", "#5C6B78", "#A4487A", "#8C8C2E"];
+
+    const nf = (n, d = 0) => Number(n).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    let rowCounter = 0;
+
+    // MODO DEMONSTRAÇÃO: catálogo local simulando uma base de produtos.
+    // Em produção, substituir por chamada à API/banco (ver fetchProductDetails).
     const DEMO_PRODUCT_CATALOG = {
-      "P001": { description: "Palete de Produtos (1 Palete/Pilha)", pallet_length_m: 1.20, pallet_width_m: 1.00, pallet_height_m: 1.75, max_stack: 1, capacity_per_stack: 1, und_weight_kg: 950 },
-      "C002": { description: "Caixa Módulos Pequenos", pallet_length_m: 1.15, pallet_width_m: 1.43, pallet_height_m: 0.80, max_stack: 2, capacity_per_stack: 100, und_weight_kg: 5 },
-      "PAL-A": { description: "Palete de Produtos (1 Palete/Pilha)", pallet_length_m: 1.20, pallet_width_m: 1.00, pallet_height_m: 1.75, max_stack: 1, capacity_per_stack: 1, und_weight_kg: 950 },
-      "CX-B": { description: "Caixa Módulos Pequenos (100 UND/Pilha)", pallet_length_m: 1.15, pallet_width_m: 1.43, pallet_height_m: 0.80, max_stack: 2, capacity_per_stack: 100, und_weight_kg: 5 },
-      "VAZIO": { description: "Palete Vazio (1 UND/Pilha)", pallet_length_m: 1.20, pallet_width_m: 1.00, pallet_height_m: 0.15, max_stack: 15, capacity_per_stack: 1, und_weight_kg: 20 }
+      "P001": { description: "Palete de produtos (1 palete por pilha)", pallet_length_m: 1.20, pallet_width_m: 1.00, pallet_height_m: 1.75, max_stack: 1, capacity_per_stack: 1, und_weight_kg: 950 },
+      "C002": { description: "Caixa de módulos pequenos", pallet_length_m: 1.15, pallet_width_m: 1.43, pallet_height_m: 0.80, max_stack: 2, capacity_per_stack: 100, und_weight_kg: 5 },
+      "PAL-A": { description: "Palete de produtos (1 palete por pilha)", pallet_length_m: 1.20, pallet_width_m: 1.00, pallet_height_m: 1.75, max_stack: 1, capacity_per_stack: 1, und_weight_kg: 950 },
+      "CX-B": { description: "Caixa de módulos pequenos (100 und por pilha)", pallet_length_m: 1.15, pallet_width_m: 1.43, pallet_height_m: 0.80, max_stack: 2, capacity_per_stack: 100, und_weight_kg: 5 },
+      "VAZIO": { description: "Palete vazio (1 und por pilha)", pallet_length_m: 1.20, pallet_width_m: 1.00, pallet_height_m: 0.15, max_stack: 15, capacity_per_stack: 1, und_weight_kg: 20 }
     };
 
-    // Dimensões de referência para veículos (L/W/H em metros) E CARGA MÁXIMA
+    // Medidas de referência (C/L/A em metros) e carga máxima
     const VEHICLE_DIMENSIONS = {
-        'custom': { L: 20.0, W: 20.0, H: 20.0, max_weight_kg: 99999 },
-        'carreta': { L: 12.5, W: 2.50, H: 2.58, max_weight_kg: 25000 },
-        'vanderleia': { L: 15.0, W: 2.50, H: 2.58, max_weight_kg: 30000 },
-        'truck': { L: 8.0, W: 2.32, H: 2.10, max_weight_kg: 14000 },
-        'rodo': { L: 12.5, W: 2.50, H: 2.58, count: 2, gap: 1.0, max_weight_kg: 45000 }
+      'carreta':    { name: 'Carreta simples',    icon: 'bi-truck',          L: 12.5, W: 2.50, H: 2.58, max_weight_kg: 25000 },
+      'vanderleia': { name: 'Carreta vanderleia', icon: 'bi-truck',          L: 15.0, W: 2.50, H: 2.58, max_weight_kg: 30000 },
+      'truck':      { name: 'Caminhão truck',     icon: 'bi-truck-front',    L: 8.0,  W: 2.32, H: 2.10, max_weight_kg: 14000 },
+      'rodo':       { name: 'Rodotrem',           icon: 'bi-truck-flatbed',  L: 12.5, W: 2.50, H: 2.58, count: 2, gap: 1.0, max_weight_kg: 45000 },
+      'custom':     { name: 'Espaço personalizado', icon: 'bi-bounding-box', L: 20.0, W: 20.0, H: 20.0, max_weight_kg: 99999 }
     };
+    let currentVehicle = 'rodo';
 
-    // Função para controlar o estado de carregamento (UX)
-    function setLoading(isLoading) {
-        const btn = document.getElementById("plan-btn");
-        const overlay = document.getElementById("plot-loading-overlay");
-        const plotArea = document.getElementById('plot-area');
-        const submitBtn = document.querySelector('button[type="submit"]');
-
-        const targetBtn = btn || submitBtn;
-
-        if (isLoading) {
-            targetBtn.setAttribute('disabled', 'disabled');
-            targetBtn.classList.add('btn-loading');
-            targetBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Calculando...';
-
-            if (overlay) overlay.style.display = 'flex';
-
-            if (typeof Plotly !== 'undefined') {
-                 try { Plotly.purge('plot-area'); } catch (e) {}
-            }
-
-            plotArea.innerHTML = '<div style="text-align:center; padding-top: 50%; color: var(--color-primary);">Preparando cálculo...</div>';
-
-        } else {
-            targetBtn.removeAttribute('disabled');
-            targetBtn.classList.remove('btn-loading');
-            targetBtn.innerHTML = '<i class="bi bi-play-fill"></i> Gerar Planejamento';
-            if (overlay) overlay.style.display = 'none';
-        }
+    // ---------- Seleção de veículo ----------
+    function renderVehicleList() {
+      const ul = document.getElementById('vehicle-list');
+      ul.innerHTML = Object.entries(VEHICLE_DIMENSIONS).map(([key, v]) => {
+        const dims = key === 'custom'
+          ? 'Armazém, rack ou área de picking'
+          : `${v.count ? v.count + ' × ' : ''}${nf(v.L, 1)} × ${nf(v.W, 2)} × ${nf(v.H, 2)} m`;
+        const limite = key === 'custom' ? 'livre' : `${nf(v.max_weight_kg / 1000)} t`;
+        return `<li class="veiculo">
+          <input type="radio" name="container_type" id="veh-${key}" value="${key}" ${key === currentVehicle ? 'checked' : ''}>
+          <label for="veh-${key}">
+            <i class="bi ${v.icon}" aria-hidden="true"></i>
+            <span class="nome">${v.name}</span>
+            <span class="limite">${limite}</span>
+            <span class="dims">${dims}</span>
+          </label>
+        </li>`;
+      }).join('');
+      ul.addEventListener('change', e => {
+        if (e.target.name !== 'container_type') return;
+        currentVehicle = e.target.value;
+        updateContainerDimensions();
+        planCargo();
+      });
     }
-
-
-    function nRandomColor(i){
-      const palette = ["#00bcd4","#ffeb3b","#8bc34a","#f44336","#9c27b0","#ff9800","#03a9f4","#e91e63","#607d8b","#cddc39"];
-      return palette[i % palette.length];
-    }
-
-    // --- Funções de Atualização de Dimensões ---
 
     function updateContainerDimensions() {
-        const type = document.getElementById("container_type").value;
-        const dims = VEHICLE_DIMENSIONS[type];
-        const lengthInput = document.getElementById("container_length");
-        const widthInput = document.getElementById("container_width");
-        const heightInput = document.getElementById("container_height");
-
-        if (type === 'custom') {
-            lengthInput.removeAttribute('disabled');
-            widthInput.removeAttribute('disabled');
-            heightInput.removeAttribute('disabled');
-            if (dims) {
-                lengthInput.value = dims.L;
-                widthInput.value = dims.W;
-                heightInput.value = dims.H;
-            }
-        } else {
-            const L_value = dims.L;
-
-            lengthInput.value = L_value;
-            widthInput.value = dims.W;
-            heightInput.value = dims.H;
-            lengthInput.setAttribute('disabled', 'disabled');
-            widthInput.setAttribute('disabled', 'disabled');
-            heightInput.setAttribute('disabled', 'disabled');
-        }
+      const dims = VEHICLE_DIMENSIONS[currentVehicle];
+      const inputs = ['container_length', 'container_width', 'container_height'].map(id => document.getElementById(id));
+      const isCustom = currentVehicle === 'custom';
+      [dims.L, dims.W, dims.H].forEach((v, i) => { inputs[i].value = v; inputs[i].disabled = !isCustom; });
+      document.getElementById('dims-hint').textContent = isCustom
+        ? 'Informe as medidas do espaço disponível.'
+        : (dims.count ? `Medidas de cada semirreboque (${dims.count} no conjunto).` : 'Medidas fixas do veículo escolhido.');
     }
 
-
-    // --- Funções de Exibição de Detalhes e Linhas ---
-    function buildCubageWindowContent(row) {
-      const get = n => row.querySelector(`[name="${n}"]`).value;
-      const code = get("code") || 'N/A';
-      const desc = get("description") || 'Sem Descrição';
-
-      const totalStacks = Number(row.querySelector('[name="quantity_total_stacks"]').value).toFixed(0);
-      const L = Number(get("pallet_length_m")).toFixed(2);
-      const W = Number(get("pallet_width_m")).toFixed(2);
-      const H = Number(get("pallet_height_m")).toFixed(2);
-
-      const undWeight = Number(get("und_weight_kg")).toFixed(0);
-      const blockWeight = Number(get("max_weight_kg")).toFixed(0);
-
-      const undTotal = Number(get("quantity_und")||0).toFixed(0);
-      const cap = get("capacity_per_stack");
-      const maxStack = get("max_stack");
-      const totalHeight = (Number(H) * Number(maxStack)).toFixed(2);
-
-      return `
-        <div style="font-family: 'Inter', sans-serif; color: ${TEXT_DARK_COLOR};">
-          <p><strong>Cód. / Descrição:</strong> ${code} / ${desc}</p>
-          <hr style="border-top: 1px solid ${BORDER_COLOR}; margin: 15px 0;">
-
-          <div class="row">
-              <div class="col-md-6 mb-3">
-                  <h3 style="margin-top: 0; font-size: 14px; color: ${PRIMARY_COLOR}; font-weight: 700;"><i class="bi bi-arrows-angle-expand"></i> Dimensões do Bloco (m)</h3>
-                  <ul style="list-style-type: none; padding-left: 0; font-size: 14px;">
-                      <li>Comprimento (L): <strong class="text-primary">${L} m</strong></li>
-                      <li>Largura (W): <strong class="text-primary">${W} m</strong></li>
-                      <li>Altura do Bloco (H): <strong class="text-primary">${H} m</strong></li>
-                  </ul>
-              </div>
-              <div class="col-md-6 mb-3">
-                  <h3 style="margin-top: 0; font-size: 14px; color: ${PRIMARY_COLOR}; font-weight: 700;"><i class="bi bi-stack"></i> Parâmetros Logísticos</h3>
-                  <ul style="list-style-type: none; padding-left: 0; font-size: 14px;">
-                      <li>Peso por Unidade: <strong class="text-primary">${undWeight} Kg</strong></li>
-                      <li>Peso Calculado do Bloco: <strong class="text-primary">${blockWeight} Kg</strong></li>
-                      <li>Qtd. Total de Unidades: <strong class="text-success">${undTotal} und.</strong></li>
-                      <li>Unidades por Pilha/Bloco: <strong class="text-success">${cap} und.</strong></li>
-                      <li>Total de Pilhas para Cubagem: <strong class="text-success">${totalStacks}</strong></li>
-                      <li>Máximo de Pilhas Físicas: <strong class="text-success">${maxStack}</strong></li>
-                      <li>Altura Máxima (Teórica): <strong class="text-success">${totalHeight} m</strong></li>
-                  </ul>
-              </div>
-          </div>
-          <p class="text-muted small mt-3">Estas informações definem o volume e as regras de empilhamento para o cálculo 3D.</p>
-        </div>
-      `;
+    // ---------- Linhas da tabela ----------
+    const colorByCode = new Map();
+    function colorFor(code) {
+      const key = (code || '').toUpperCase() || '__sem_codigo';
+      if (!colorByCode.has(key)) colorByCode.set(key, CARGO_PALETTE[colorByCode.size % CARGO_PALETTE.length]);
+      return colorByCode.get(key);
     }
 
-    function showCubageDetails(buttonElement) {
-      const row = buttonElement.closest('tr');
-      const content = buildCubageWindowContent(row);
-
-      document.getElementById('pallet-details-content').innerHTML = content;
-
-      const modalElement = document.getElementById('viewPalletModal');
-      const modalInstance = new bootstrap.Modal(modalElement);
-      modalInstance.show();
-    }
-
-    function addRow(prefill){
+    function addRow(prefill) {
       const tbody = document.querySelector("#products_table tbody");
+      tbody.querySelector('.tabela-vazia')?.remove();
       const tr = document.createElement("tr");
       rowCounter++;
       tr.id = `row-${rowCounter}`;
-
       prefill = prefill || {};
 
       const pallet_l = prefill.pallet_length_m || 1.20;
       const pallet_w = prefill.pallet_width_m || 1.00;
       const pallet_h = prefill.pallet_height_m || DEFAULT_PALLET_H;
       const und_weight_kg = prefill.und_weight_kg || DEFAULT_UND_WEIGHT;
-
       const quantity_und = Number(prefill.quantity_und || 0);
       const capacity_per_stack = Number(prefill.capacity_per_stack || 1);
-
-      const calculated_block_weight = und_weight_kg * capacity_per_stack;
-      const max_weight_kg = prefill.max_weight_kg || calculated_block_weight;
-
-      const calculated_stacks = capacity_per_stack > 0 ? Math.ceil(quantity_und / capacity_per_stack) : 0;
+      const n = rowCounter;
 
       tr.innerHTML = `
-        <td><input name="code" value="${prefill.code||''}" type="text" onchange="fetchProductDetails(this)" placeholder="ex: P001"></td>
-        <td><input name="description" value="${prefill.description||''}" type="text"></td>
-
-        <td><input name="quantity_und" type="number" value="${quantity_und}" min="0" onchange="planCargo()"></td>
-
-        <td class="dim-column">
-          <input name="capacity_per_stack" type="number" value="${capacity_per_stack}" min="1" onchange="planCargo()">
-        </td>
-
-        <td class="dim-column">
-          <strong name="calculated_stacks" style="display:block; text-align:center; font-weight:700; color: ${PRIMARY_COLOR}">${calculated_stacks}</strong>
-          <input name="quantity_total_stacks" type="hidden" value="${calculated_stacks}">
-        </td>
-
-        <td class="dim-column">
-          <input name="max_stack" type="number" value="${prefill.max_stack||1}" min="1" onchange="planCargo()">
-        </td>
-
-        <td class="dim-pallet" style="display:none;"><input name="und_weight_kg" type="hidden" value="${und_weight_kg}" step="1"></td>
-
-        <td class="dim-pallet" style="display:none;"><input name="pallet_length_m" type="hidden" value="${pallet_l}" step="0.01"></td>
-        <td class="dim-pallet" style="display:none;"><input name="pallet_width_m" type="hidden" value="${pallet_w}" step="0.01"></td>
-        <td class="dim-pallet" style="display:none;"><input name="pallet_height_m" type="hidden" value="${pallet_h}" step="0.01"></td>
-
-        <td class="dim-pallet" style="display:none;"><input name="max_weight_kg" type="hidden" value="${max_weight_kg}" step="1"></td>
-
-        <td class="row-actions">
-          <button type="button" class="btn-icon-detail" title="Ver Detalhes da Cubagem" onclick="showCubageDetails(this)"><i class="bi bi-info-circle"></i></button>
-          <button type="button" class="btn-icon-edit" title="Editar Dimensões do Item"
-              data-bs-toggle="modal" data-bs-target="#editPalletModal"
-              onclick="loadPalletDimensionsToModal(this)"><i class="bi bi-rulers"></i>
-          </button>
-          <button type="button" onclick="this.closest('tr').remove(); planCargo();" class="btn-icon-remove" title="Remover Item"><i class="bi bi-x-circle-fill"></i></button>
-        </td>
-      `;
+        <td><span class="cor" aria-hidden="true"></span></td>
+        <td><input name="code" value="${esc(prefill.code)}" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" translate="no" placeholder="PAL-A" aria-label="Código do item ${n}"></td>
+        <td><input name="description" value="${esc(prefill.description)}" type="text" autocomplete="off" placeholder="Descrição do item" aria-label="Descrição do item ${n}"></td>
+        <td class="num"><input name="quantity_und" type="number" inputmode="numeric" value="${quantity_und}" min="0" aria-label="Quantidade em unidades do item ${n}"></td>
+        <td class="num"><input name="capacity_per_stack" type="number" inputmode="numeric" value="${capacity_per_stack}" min="1" aria-label="Unidades por pilha do item ${n}"></td>
+        <td class="num"><span class="pilhas" name="calculated_stacks">0</span>
+          <input name="quantity_total_stacks" type="hidden" value="0"></td>
+        <td class="num"><input name="max_stack" type="number" inputmode="numeric" value="${prefill.max_stack || 1}" min="1" aria-label="Empilhamento máximo do item ${n}"></td>
+        <td><span class="bloco"></span>
+          <input name="und_weight_kg" type="hidden" value="${und_weight_kg}">
+          <input name="pallet_length_m" type="hidden" value="${pallet_l}">
+          <input name="pallet_width_m" type="hidden" value="${pallet_w}">
+          <input name="pallet_height_m" type="hidden" value="${pallet_h}">
+          <input name="max_weight_kg" type="hidden" value="${und_weight_kg * capacity_per_stack}"></td>
+        <td class="acoes-linha">
+          <button type="button" class="icone" data-action="edit" aria-label="Editar medidas do item ${n}" title="Editar medidas e peso"><i class="bi bi-pencil-square" aria-hidden="true"></i></button>
+          <button type="button" class="icone remover" data-action="remove" aria-label="Remover item ${n}" title="Remover item"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+        </td>`;
       tbody.appendChild(tr);
+      refreshRowSummary(tr);
+      return tr;
     }
 
-    /**
-     * MODO DEMONSTRAÇÃO: busca detalhes do produto em um catálogo local (DEMO_PRODUCT_CATALOG),
-     * simulando a resposta de uma API real, sem qualquer chamada de rede.
-     */
+    function refreshRowSummary(tr) {
+      const v = n => Number(tr.querySelector(`[name="${n}"]`).value || 0);
+      const qty = v('quantity_und'), cap = v('capacity_per_stack') || 1;
+      const stacks = cap > 0 ? Math.ceil(qty / cap) : 0;
+      const blockWeight = v('und_weight_kg') * cap;
+      tr.querySelector('[name="calculated_stacks"]').textContent = nf(stacks);
+      tr.querySelector('[name="quantity_total_stacks"]').value = stacks;
+      tr.querySelector('[name="max_weight_kg"]').value = blockWeight;
+      tr.querySelector('.bloco').innerHTML =
+        `<b>${nf(v('pallet_length_m'), 2)} × ${nf(v('pallet_width_m'), 2)} × ${nf(v('pallet_height_m'), 2)} m</b> · ${nf(blockWeight)} kg`;
+      tr.querySelector('.cor').style.background = colorFor(tr.querySelector('[name="code"]').value);
+    }
+
+    function showEmptyTable() {
+      const tbody = document.querySelector("#products_table tbody");
+      if (!tbody.querySelector('tr')) {
+        tbody.innerHTML = `<tr class="tabela-vazia"><td colspan="9">A lista está vazia. Use <strong>Adicionar item</strong> ou carregue o exemplo.</td></tr>`;
+      }
+    }
+
+    // MODO DEMONSTRAÇÃO: busca no catálogo local, simulando uma API.
     function fetchProductDetails(inputElement) {
-        const code = inputElement.value.trim().toUpperCase();
-        const row = inputElement.closest('tr');
+      const code = inputElement.value.trim().toUpperCase();
+      const row = inputElement.closest('tr');
+      const status = document.getElementById('lookup-status');
+      inputElement.classList.remove('achou', 'nao-achou');
+      if (!code) return;
+      inputElement.value = code;
 
-        if (!code) return;
+      const setRowValue = (name, value) => { const el = row.querySelector(`[name="${name}"]`); if (el) el.value = value; };
 
-        const setRowValue = (name, value) => {
-            const el = row.querySelector(`[name="${name}"]`);
-            if (el) el.value = value;
-        };
-
-        inputElement.style.backgroundColor = '#fff3cd';
-
-        // Simula uma pequena latência de "busca", como uma API real teria
-        setTimeout(() => {
-            const data = DEMO_PRODUCT_CATALOG[code];
-
-            if (data) {
-                setRowValue('description', data.description || 'Produto Sem Descrição');
-                setRowValue('pallet_length_m', Number(data.pallet_length_m || 1.20).toFixed(2));
-                setRowValue('pallet_width_m', Number(data.pallet_width_m || 1.00).toFixed(2));
-                setRowValue('pallet_height_m', Number(data.pallet_height_m || 1.20).toFixed(2));
-                setRowValue('capacity_per_stack', Number(data.capacity_per_stack || 1));
-                setRowValue('max_stack', Number(data.max_stack || 1));
-                setRowValue('und_weight_kg', Number(data.und_weight_kg || 10));
-
-                planCargo();
-                inputElement.style.backgroundColor = '#d4edda';
-            } else {
-                inputElement.style.backgroundColor = '#f8d7da';
-                console.warn(`[Demo] Código "${code}" não encontrado no catálogo de exemplo (tente P001, C002, PAL-A, CX-B ou VAZIO).`);
-            }
-            setTimeout(() => { inputElement.style.backgroundColor = ''; }, 900);
-        }, 250);
+      setTimeout(() => {
+        const data = DEMO_PRODUCT_CATALOG[code];
+        if (data) {
+          setRowValue('description', data.description);
+          setRowValue('pallet_length_m', data.pallet_length_m);
+          setRowValue('pallet_width_m', data.pallet_width_m);
+          setRowValue('pallet_height_m', data.pallet_height_m);
+          setRowValue('capacity_per_stack', data.capacity_per_stack);
+          setRowValue('max_stack', data.max_stack);
+          setRowValue('und_weight_kg', data.und_weight_kg);
+          inputElement.classList.add('achou');
+          status.textContent = `Item ${code} preenchido pelo catálogo de exemplo.`;
+          planCargo();
+        } else {
+          inputElement.classList.add('nao-achou');
+          inputElement.title = 'Código fora do catálogo de exemplo. Tente PAL-A, CX-B, VAZIO, P001 ou C002.';
+          status.textContent = `O código ${code} não está no catálogo de exemplo. Preencha a linha manualmente.`;
+          refreshRowSummary(row);
+        }
+        setTimeout(() => inputElement.classList.remove('achou'), 1200);
+      }, 200);
     }
 
+    // ---------- Diálogo de medidas ----------
+    const dlg = document.getElementById('editPalletModal');
+    const dlgFields = ['modal-pallet-length', 'modal-pallet-width', 'modal-pallet-height', 'modal-und-weight'].map(id => document.getElementById(id));
 
-    // --- Funções de Interação com o Modal ---
-    function loadPalletDimensionsToModal(buttonElement) {
-        const row = buttonElement.closest('tr');
-        const rowId = row.id;
+    function openPalletDialog(row) {
+      const get = n => row.querySelector(`[name="${n}"]`).value;
+      document.getElementById('editing-row-id').value = row.id;
+      const code = get('code') || 'Item sem código';
+      const desc = get('description');
+      document.getElementById('modal-code').textContent = desc ? `${code} · ${desc}` : code;
+      dlgFields[0].value = get('pallet_length_m');
+      dlgFields[1].value = get('pallet_width_m');
+      dlgFields[2].value = get('pallet_height_m');
+      dlgFields[3].value = get('und_weight_kg');
+      document.getElementById('modal-error').textContent = '';
+      updateDialogSummary();
+      dlg.showModal();
+      dlgFields[0].focus();
+    }
 
-        const code = row.querySelector('[name="code"]').value;
-
-        const length = row.querySelector('[name="pallet_length_m"]').value;
-        const width = row.querySelector('[name="pallet_width_m"]').value;
-        const height = row.querySelector('[name="pallet_height_m"]').value;
-        const undWeight = row.querySelector('[name="und_weight_kg"]').value;
-
-        document.getElementById('editing-row-id').value = rowId;
-        document.getElementById('modal-code').value = code;
-        document.getElementById('modal-pallet-length').value = length;
-        document.getElementById('modal-pallet-width').value = width;
-        document.getElementById('modal-pallet-height').value = height;
-        document.getElementById('modal-und-weight').value = undWeight;
+    function updateDialogSummary() {
+      const row = document.getElementById(document.getElementById('editing-row-id').value);
+      if (!row) return;
+      const [l, w, h, kg] = dlgFields.map(f => Number(f.value || 0));
+      const cap = Number(row.querySelector('[name="capacity_per_stack"]').value || 1);
+      const maxStack = Number(row.querySelector('[name="max_stack"]').value || 1);
+      document.getElementById('sum-peso').textContent = `${nf(kg * cap)} kg`;
+      document.getElementById('sum-vol').textContent = `${nf(l * w * h, 2)} m³`;
+      document.getElementById('sum-alt').textContent = `${nf(h * maxStack, 2)} m`;
     }
 
     function savePalletDimensions() {
-        const rowId = document.getElementById('editing-row-id').value;
-        const row = document.getElementById(rowId);
-
-        if (!row) {
-            alert("Erro: Linha da tabela não encontrada.");
-            return;
-        }
-
-        const newLength = document.getElementById('modal-pallet-length').value;
-        const newWidth = document.getElementById('modal-pallet-width').value;
-        const newHeight = document.getElementById('modal-pallet-height').value;
-        const newUndWeight = document.getElementById('modal-und-weight').value;
-
-        if (Number(newLength) <= 0 || Number(newWidth) <= 0 || Number(newHeight) <= 0 || Number(newUndWeight) <= 0) {
-            alert("Erro: Todas as dimensões e o peso por unidade devem ser maiores que zero.");
-            return;
-        }
-
-        row.querySelector('[name="pallet_length_m"]').value = newLength;
-        row.querySelector('[name="pallet_width_m"]').value = newWidth;
-        row.querySelector('[name="pallet_height_m"]').value = newHeight;
-        row.querySelector('[name="und_weight_kg"]').value = newUndWeight;
-
-        const modalElement = document.getElementById('editPalletModal');
-        const modalInstance = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
-        modalInstance.hide();
-
-        planCargo();
+      const row = document.getElementById(document.getElementById('editing-row-id').value);
+      const err = document.getElementById('modal-error');
+      if (!row) { err.textContent = 'A linha deste item foi removida. Feche e tente de novo.'; return false; }
+      const invalid = dlgFields.find(f => !(Number(f.value) > 0));
+      dlgFields.forEach(f => f.setAttribute('aria-invalid', String(!(Number(f.value) > 0))));
+      if (invalid) {
+        err.textContent = 'Todas as medidas e o peso precisam ser maiores que zero.';
+        invalid.focus();
+        return false;
+      }
+      row.querySelector('[name="pallet_length_m"]').value = dlgFields[0].value;
+      row.querySelector('[name="pallet_width_m"]').value = dlgFields[1].value;
+      row.querySelector('[name="pallet_height_m"]').value = dlgFields[2].value;
+      row.querySelector('[name="und_weight_kg"]').value = dlgFields[3].value;
+      planCargo();
+      return true;
     }
 
-    // --- Funções de Dados e Lógica Principal ---
-    function clearRows(){ document.querySelector("#products_table tbody").innerHTML = ""; planCargo(); }
-
-    function getProductsFromTable(){
-        const rows = [...document.querySelectorAll("#products_table tbody tr")];
-        return rows.map(r=>{
-            const get = n => r.querySelector(`[name="${n}"]`).value;
-
-            const quantity_und = Number(get("quantity_und")||0);
-            const capacity_per_stack = Number(get("capacity_per_stack")||1);
-            const und_weight_kg = Number(get("und_weight_kg")||0);
-
-            const calculated_stacks = capacity_per_stack > 0 ? Math.ceil(quantity_und / capacity_per_stack) : 0;
-            const calculated_block_weight = und_weight_kg * capacity_per_stack;
-
-            r.querySelector('[name="calculated_stacks"]').textContent = calculated_stacks;
-            r.querySelector('[name="quantity_total_stacks"]').value = calculated_stacks;
-            r.querySelector('[name="max_weight_kg"]').value = calculated_block_weight;
-
-            return {
-                code: get("code"), description: get("description"),
-                quantity: calculated_stacks,
-                capacity_per_stack: capacity_per_stack,
-
-                pallet_length_m: Number(get("pallet_length_m")||1),
-                pallet_width_m: Number(get("pallet_width_m")||1),
-                pallet_height_m: Number(get("pallet_height_m")||1),
-                max_stack: Math.max(1, Number(get("max_stack")||1)),
-                max_weight_kg: Number(calculated_block_weight)
-            };
-        }).filter(p => p.quantity > 0);
+    // ---------- Dados ----------
+    // ---------- Desfazer ----------
+    let undoSnapshot = null, toastTimer = null;
+    function snapshotRows() {
+      return [...document.querySelectorAll("#products_table tbody tr:not(.tabela-vazia)")].map(r => {
+        const o = {}; r.querySelectorAll('input[name]').forEach(i => o[i.name] = i.value); return o;
+      });
     }
+    function restoreRows(rows) {
+      document.querySelector("#products_table tbody").innerHTML = "";
+      colorByCode.clear();
+      rows.forEach(r => addRow(r));
+      showEmptyTable();
+      planCargo();
+    }
+    function showToast(msg, snapshot) {
+      undoSnapshot = snapshot;
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-undo').hidden = !snapshot;
+      document.getElementById('toast').classList.add('ativo');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 7000);
+    }
+    function hideToast() { document.getElementById('toast').classList.remove('ativo'); undoSnapshot = null; }
 
-    // Dados de amostra usados como carga inicial da demonstração
-    function loadSampleRows(){
-      clearRows();
-      const sample = [
-        {
-          code: "PAL-A",
-          description: "Palete de Produtos (1 Palete/Pilha)",
-          quantity_und: 10,
-          capacity_per_stack: 1,
-          pallet_length_m: 1.20,
-          pallet_width_m: 1.00,
-          pallet_height_m: 1.75,
-          max_stack: 1,
-          und_weight_kg: 950,
-          max_weight_kg: 950
-        },
-        {
-          code: "CX-B",
-          description: "Caixa Módulos Pequenos (100 UND/Pilha)",
-          quantity_und: 1000,
-          capacity_per_stack: 100,
-          pallet_length_m: 1.15,
-          pallet_width_m: 1.43,
-          pallet_height_m: 0.80,
-          max_stack: 2,
-          und_weight_kg: 5,
-          max_weight_kg: 500
-        },
-        {
-          code: "VAZIO",
-          description: "Palete Vazio (1 UND/Pilha)",
-          quantity_und: 20,
-          capacity_per_stack: 1,
-          pallet_length_m: 1.20,
-          pallet_width_m: 1.00,
-          pallet_height_m: 0.15,
-          max_stack: 15,
-          und_weight_kg: 20,
-          max_weight_kg: 20
-        }
-      ];
-
-      sample.forEach(s=>addRow(s));
+    function clearRows() {
+      const snap = snapshotRows();
+      if (snap.length) showToast(`${snap.length} ${snap.length === 1 ? 'item removido' : 'itens removidos'} da lista.`, snap);
+      document.querySelector("#products_table tbody").innerHTML = "";
+      colorByCode.clear();
+      showEmptyTable();
       planCargo();
     }
 
-    // --- Funções de Cubagem (Lógica 3D) ---
-    function generatePalletStacks(products, H_container, h_pallet_default){
-      const stacks = [];
-      products.forEach(p=>{
-        const totalStacksToPlace = Math.max(0, Number(p.quantity));
-        if(totalStacksToPlace <= 0) return;
+    function getProductsFromTable() {
+      const rows = [...document.querySelectorAll("#products_table tbody tr:not(.tabela-vazia)")];
+      return rows.map(r => {
+        refreshRowSummary(r);
+        const get = n => r.querySelector(`[name="${n}"]`).value;
+        const capacity_per_stack = Number(get("capacity_per_stack") || 1);
+        return {
+          code: get("code"), description: get("description"),
+          quantity: Number(get("quantity_total_stacks")),
+          capacity_per_stack,
+          pallet_length_m: Number(get("pallet_length_m") || 1),
+          pallet_width_m: Number(get("pallet_width_m") || 1),
+          pallet_height_m: Number(get("pallet_height_m") || 1),
+          max_stack: Math.max(1, Number(get("max_stack") || 1)),
+          max_weight_kg: Number(get("max_weight_kg")),
+          color: colorFor(get("code"))
+        };
+      }).filter(p => p.quantity > 0);
+    }
 
+    // Dados de amostra da demonstração (em produção: chamada à API/banco)
+    function loadSampleRows() {
+      document.querySelector("#products_table tbody").innerHTML = "";
+      colorByCode.clear();
+      [
+        { code: "PAL-A", description: "Palete de produtos (1 palete por pilha)", quantity_und: 10, capacity_per_stack: 1, pallet_length_m: 1.20, pallet_width_m: 1.00, pallet_height_m: 1.75, max_stack: 1, und_weight_kg: 950 },
+        { code: "CX-B", description: "Caixa de módulos pequenos (100 und por pilha)", quantity_und: 1000, capacity_per_stack: 100, pallet_length_m: 1.15, pallet_width_m: 1.43, pallet_height_m: 0.80, max_stack: 2, und_weight_kg: 5 },
+        { code: "VAZIO", description: "Palete vazio (1 und por pilha)", quantity_und: 20, capacity_per_stack: 1, pallet_length_m: 1.20, pallet_width_m: 1.00, pallet_height_m: 0.15, max_stack: 15, und_weight_kg: 20 }
+      ].forEach(s => addRow(s));
+      planCargo();
+    }
+
+    // ---------- Cubagem (algoritmo original preservado) ----------
+    function generatePalletStacks(products, H_container, h_pallet_default) {
+      const stacks = [];
+      products.forEach(p => {
+        const totalStacksToPlace = Math.max(0, Number(p.quantity));
+        if (totalStacksToPlace <= 0) return;
         const L = Number(p.pallet_length_m);
         const W = Number(p.pallet_width_m);
         const H_block = Number(p.pallet_height_m) > 0 ? Number(p.pallet_height_m) : h_pallet_default;
         const maxStackTheoretical = Math.max(1, Number(p.max_stack));
-
         const maxPhysicalStack = Math.floor((H_container + EPSILON) / H_block);
         const actualMaxStack = Math.max(1, Math.min(maxStackTheoretical, maxPhysicalStack));
-
         let remainingStacks = totalStacksToPlace;
-        while(remainingStacks > 0){
+        while (remainingStacks > 0) {
           const stackSize = Math.min(remainingStacks, actualMaxStack);
           stacks.push({
-            code: p.code, description: p.description,
-            length_m: L, width_m: W,
-            singleHeight: H_block,
-            stackCount: stackSize,
-            blockHeight: H_block * stackSize,
+            code: p.code, description: p.description, color: p.color,
+            length_m: L, width_m: W, singleHeight: H_block,
+            stackCount: stackSize, blockHeight: H_block * stackSize,
             max_weight_kg: p.max_weight_kg
           });
           remainingStacks -= stackSize;
         }
       });
-      stacks.sort((a,b)=> b.blockHeight - a.blockHeight || (b.length_m*b.width_m) - (a.length_m*a.width_m));
+      stacks.sort((a, b) => b.blockHeight - a.blockHeight || (b.length_m * b.width_m) - (a.length_m * a.width_m));
       return stacks;
     }
 
-    function packStacksInArea(stacks, container){
+    function packStacksInArea(stacks, container) {
       const L = Number(container.length), W = Number(container.width), H = Number(container.height);
-      const placements = [], leftovers = [];
-      const occupied = [];
+      const placements = [], leftovers = [], occupied = [];
       const step = RESOLUTION_STEP;
 
       function tryOrientation(blockL, blockW) {
-          for(let y=0; y <= W - blockW + EPSILON; y += step){
-              for(let x=0; x <= L - blockL + EPSILON; x += step){
-                  const r = {x:x, y:y, l:blockL, w:blockW};
-                  const overlap = occupied.some(o =>
-                      !(r.x + r.l <= o.x + EPSILON ||
-                        o.x + o.l <= r.x + EPSILON ||
-                        r.y + r.w <= o.y + EPSILON ||
-                        o.y + o.w <= r.y + EPSILON)
-                  );
-                  if(!overlap){
-                      return {x:x, y:y};
-                  }
-              }
+        for (let y = 0; y <= W - blockW + EPSILON; y += step) {
+          for (let x = 0; x <= L - blockL + EPSILON; x += step) {
+            const r = { x, y, l: blockL, w: blockW };
+            const overlap = occupied.some(o =>
+              !(r.x + r.l <= o.x + EPSILON || o.x + o.l <= r.x + EPSILON ||
+                r.y + r.w <= o.y + EPSILON || o.y + o.w <= r.y + EPSILON));
+            if (!overlap) return { x, y };
           }
-          return null;
-      }
-
-      function findPositionForBlock(block){
-        if(block.blockHeight > H + EPSILON) return null;
-
-        let bestPos = tryOrientation(block.length_m, block.width_m);
-        let orientation = {l: block.length_m, w: block.width_m};
-
-        if (!bestPos && Math.abs(block.length_m - block.width_m) > EPSILON) {
-            const rotatedPos = tryOrientation(block.width_m, block.length_m);
-            if (rotatedPos) {
-                bestPos = rotatedPos;
-                orientation = {l: block.width_m, w: block.length_m};
-            }
         }
-
-        return bestPos ? {...bestPos, ...orientation} : null;
+        return null;
       }
 
-      stacks.slice().forEach((blk)=>{
+      function findPositionForBlock(block) {
+        if (block.blockHeight > H + EPSILON) return null;
+        let bestPos = tryOrientation(block.length_m, block.width_m);
+        let orientation = { l: block.length_m, w: block.width_m };
+        if (!bestPos && Math.abs(block.length_m - block.width_m) > EPSILON) {
+          const rotatedPos = tryOrientation(block.width_m, block.length_m);
+          if (rotatedPos) { bestPos = rotatedPos; orientation = { l: block.width_m, w: block.length_m }; }
+        }
+        return bestPos ? { ...bestPos, ...orientation } : null;
+      }
+
+      stacks.slice().forEach(blk => {
         const pos = findPositionForBlock(blk);
-        if(pos){
+        if (pos) {
           placements.push({
             id: placements.length + 1, code: blk.code, description: blk.description,
-            x: pos.x, y: pos.y, z: 0,
-            length_m: pos.l,
-            width_m: pos.w,
-            singleHeight: blk.singleHeight,
-            height_m: blk.blockHeight,
-            stackCount: blk.stackCount,
-            max_weight_kg: blk.max_weight_kg,
-            color: nRandomColor(placements.length)
+            x: pos.x, y: pos.y, z: 0, length_m: pos.l, width_m: pos.w,
+            singleHeight: blk.singleHeight, height_m: blk.blockHeight,
+            stackCount: blk.stackCount, max_weight_kg: blk.max_weight_kg, color: blk.color
           });
-          occupied.push({x: pos.x, y: pos.y, l: pos.l, w: pos.w});
+          occupied.push({ x: pos.x, y: pos.y, l: pos.l, w: pos.w });
         } else {
           leftovers.push(blk);
         }
       });
-      return {placements, leftovers};
+      return { placements, leftovers };
     }
 
     function adjustColor(hex, percent) {
-      let R = parseInt(hex.substring(1, 3), 16); let G = parseInt(hex.substring(3, 5), 16); let B = parseInt(hex.substring(5, 7), 16);
-      R = parseInt(R * (1 + percent)); G = parseInt(G * (1 + percent)); B = parseInt(B * (1 + percent));
-      R = (R < 255) ? R : 255; G = (G < 255) ? G : 255; B = (B < 255) ? B : 255;
-      const toHex = c => c.toString(16).length == 1 ? "0" + c.toString(16) : c.toString(16);
+      let R = parseInt(hex.substring(1, 3), 16), G = parseInt(hex.substring(3, 5), 16), B = parseInt(hex.substring(5, 7), 16);
+      R = Math.min(255, parseInt(R * (1 + percent))); G = Math.min(255, parseInt(G * (1 + percent))); B = Math.min(255, parseInt(B * (1 + percent)));
+      const toHex = c => c.toString(16).padStart(2, '0');
       return "#" + toHex(R) + toHex(G) + toHex(B);
     }
 
-    function renderBlocks(placements, baseOffset = { x: 0, y: 0, z: 0 }){
-        const traces = [];
+    // ---------- Renderização 3D ----------
+    const LIGHTING = { ambient: 0.45, diffuse: 0.75, specular: 0.08, roughness: 0.6, fresnel: 0.05 };
 
-        const balancedLighting = {
-            ambient: 0.3,
-            diffuse: 0.7,
-            specular: 0.1,
-            roughness: 0.5,
-            fresnel: 0.1,
-            lightposition: {
-                x: 100,
-                y: 100,
-                z: 100
-            }
-        };
+    function renderBlocks(placements, baseOffset = { x: 0, y: 0, z: 0 }, legendShown = new Set()) {
+      const traces = [];
+      const I = [0, 0, 4, 4, 0, 0, 1, 1, 0, 0, 3, 3];
+      const J = [2, 3, 5, 6, 3, 7, 2, 6, 1, 5, 2, 6];
+      const K = [1, 2, 6, 7, 7, 4, 6, 5, 5, 4, 6, 7];
 
-        placements.forEach((p, stackIndex)=>{
-            const palletHeightSingle = p.singleHeight;
-            const baseL = p.length_m;
-            const baseW = p.width_m;
-            const startX = p.x + baseOffset.x;
-            const startY = p.y + baseOffset.y;
-            const groupColor = p.color;
-
-            for(let i = 0; i < p.stackCount; i++){
-                const z = i * palletHeightSingle + baseOffset.z;
-                const colorVariation = i % 2 === 0 ? groupColor : adjustColor(groupColor, 0.1);
-
-                const vx = [startX, startX+baseL, startX+baseL, startX, startX, startX+baseL, startX+baseL, startX];
-                const vy = [startY, startY, startY+baseW, startY+baseW, startY, startY, startY+baseW, startY+baseW];
-                const vz = [z, z, z, z, z+palletHeightSingle, z+palletHeightSingle, z+palletHeightSingle, z+palletHeightSingle];
-
-                const I = [0, 0, 4, 4, 0, 0, 1, 1, 0, 0, 3, 3];
-                const J = [2, 3, 5, 6, 3, 7, 2, 6, 1, 5, 2, 6];
-                const K = [1, 2, 6, 7, 7, 4, 6, 5, 5, 4, 6, 7];
-
-                const hovertext = `${p.description} | Bloco ${i + 1}/${p.stackCount} (Alt: ${palletHeightSingle.toFixed(2)}m) - Pilha Alt: ${p.height_m.toFixed(2)}m | Peso: ${p.max_weight_kg} kg`;
-
-                traces.push({
-                    type:'mesh3d',
-                    x:vx, y:vy, z:vz, i:I, j:J, k:K,
-                    opacity:1.0,
-                    cullfaces: 'none',
-                    flatshading:true,
-                    hovertext: hovertext,
-                    hoverinfo:'text',
-                    color: colorVariation,
-                    name: p.code,
-                    showlegend: i === 0,
-
-                    lighting: balancedLighting,
-                    lightposition: balancedLighting.lightposition
-                });
-
-                if(i === Math.floor(p.stackCount/2)) {
-                     traces.push({
-                         type: 'scatter3d',
-                         mode: 'text',
-                         x: [startX + baseL / 2],
-                         y: [startY + baseW / 2],
-                         z: [z + palletHeightSingle / 2],
-                         text: [p.code],
-                         textfont: { color: '#000000', size: 9, family: 'Inter, sans-serif' },
-                         showlegend: false,
-                         hoverinfo: 'none'
-                     });
-                 }
-            }
-        });
-        return traces;
+      placements.forEach(p => {
+        const h = p.singleHeight, L = p.length_m, W = p.width_m;
+        const sx = p.x + baseOffset.x, sy = p.y + baseOffset.y;
+        for (let i = 0; i < p.stackCount; i++) {
+          const z = i * h + baseOffset.z;
+          // pequena folga visual entre blocos para que cada palete seja legível
+          const g = Math.min(0.015, L * 0.01);
+          const x0 = sx + g, x1 = sx + L - g, y0 = sy + g, y1 = sy + W - g, z0 = z, z1 = z + h - g;
+          const legendKey = p.code || '(sem código)';
+          const show = !legendShown.has(legendKey);
+          legendShown.add(legendKey);
+          traces.push({
+            type: 'mesh3d',
+            x: [x0, x1, x1, x0, x0, x1, x1, x0],
+            y: [y0, y0, y1, y1, y0, y0, y1, y1],
+            z: [z0, z0, z0, z0, z1, z1, z1, z1],
+            i: I, j: J, k: K,
+            flatshading: true, opacity: 1,
+            color: i % 2 === 0 ? p.color : adjustColor(p.color, 0.12),
+            lighting: LIGHTING, lightposition: { x: 1000, y: 600, z: 2000 },
+            hovertemplate: `<b>${esc(p.code)}</b> ${esc(p.description)}<br>Bloco ${i + 1} de ${p.stackCount} · ${nf(h, 2)} m<br>Pilha ${nf(p.height_m, 2)} m · ${nf(p.max_weight_kg)} kg por bloco<extra></extra>`,
+            name: legendKey, legendgroup: legendKey, showlegend: show
+          });
+        }
+      });
+      return traces;
     }
 
-    function containerWireframe(L,W,H, color = PRIMARY_COLOR, name = 'Container', offset = {x:0, y:0, z:0}){
-        const x_off = offset.x, y_off = offset.y, z_off = offset.z;
-        const corners=[
-            [x_off,y_off,z_off],
-            [L+x_off,y_off,z_off],
-            [L+x_off,W+y_off,z_off],
-            [x_off,W+y_off,z_off],
-            [x_off,y_off,H+z_off],
-            [L+x_off,y_off,H+z_off],
-            [L+x_off,W+y_off,H+z_off],
-            [x_off,W+y_off,H+z_off]
-        ];
-        const segs=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
-        const xs=[], ys=[], zs=[];
-        segs.forEach(s=>{ xs.push(corners[s[0]][0], corners[s[1]][0], NaN); ys.push(corners[s[0]][1], corners[s[1]][1], NaN); zs.push(corners[s[0]][2], corners[s[1]][2], NaN); });
+    function containerWireframe(L, W, H, name = 'Espaço', offset = { x: 0, y: 0, z: 0 }) {
+      const { x: ox, y: oy, z: oz } = offset;
+      const c = [[ox, oy, oz], [L + ox, oy, oz], [L + ox, W + oy, oz], [ox, W + oy, oz], [ox, oy, H + oz], [L + ox, oy, H + oz], [L + ox, W + oy, H + oz], [ox, W + oy, H + oz]];
+      const segs = [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]];
+      const xs = [], ys = [], zs = [];
+      segs.forEach(s => { xs.push(c[s[0]][0], c[s[1]][0], null); ys.push(c[s[0]][1], c[s[1]][1], null); zs.push(c[s[0]][2], c[s[1]][2], null); });
+      return [
+        { type: 'scatter3d', x: xs, y: ys, z: zs, mode: 'lines', line: { width: 3, color: COR_ESTRUTURA }, hoverinfo: 'skip', name, showlegend: false },
+        { type: 'mesh3d', x: [ox, L + ox, L + ox, ox], y: [oy, oy, W + oy, W + oy], z: [oz, oz, oz, oz], i: [0, 0], j: [1, 2], k: [2, 3],
+          color: '#8796A0', opacity: 0.25, hoverinfo: 'skip', showlegend: false }
+      ];
+    }
 
-        let traces = [];
+    // Em telas estreitas a câmera se afasta para o veículo caber inteiro
+    function cameraEye() {
+      const w = document.getElementById('plot-area').clientWidth || 1000;
+      const k = w < 700 ? 1.45 : (w < 1000 ? 1.2 : 1);
+      return { x: -0.35 * k, y: -0.95 * k, z: 0.55 * k };
+    }
 
-        traces.push({
-            type:'scatter3d', x:xs, y:ys, z:zs, mode:'lines',
-            line:{width:4,color:color, dash:'solid'},
-            hoverinfo:'name', name:name, showlegend:false
-        });
+    function plotLayout(L_axis_max, W, H) {
+      const maxDim = Math.max(L_axis_max, W, H) * 1.05;
+      const axis = (title, range) => ({
+        title: { text: title, font: { size: 12, color: '#55636D' } }, range,
+        showgrid: true, gridcolor: '#E3E8EC', zeroline: false, showbackground: false,
+        tickfont: { size: 11, color: '#55636D' }, separatethousands: true
+      });
+      return {
+        scene: {
+          aspectmode: 'manual', aspectratio: { x: L_axis_max / maxDim, y: W / maxDim, z: H / maxDim },
+          xaxis: axis('Comprimento (m)', [0, L_axis_max]),
+          yaxis: axis('', [0, W]),
+          zaxis: axis('Altura (m)', [0, H]),
+          uirevision: 'carga',
+          camera: { eye: cameraEye(), center: { x: 0, y: 0, z: -0.15 }, up: { x: 0, y: 0, z: 1 } }
+        },
+        margin: { l: 0, r: 0, t: 0, b: 0 },
+        paper_bgcolor: '#FFFFFF',
+        font: { color: COR_TEXTO, family: 'Barlow, sans-serif' },
+        legend: { orientation: 'h', x: 0.01, y: 0.99, bgcolor: 'rgba(255,255,255,.8)', font: { size: 12 } },
+        hoverlabel: { bgcolor: '#1E2A32', bordercolor: '#1E2A32', font: { color: '#fff', family: 'Barlow, sans-serif' } },
+        dragmode: 'turntable',
+        uirevision: 'carga'
+      };
+    }
 
-        traces.push({
-            type: 'mesh3d',
-            x: [x_off, L+x_off, L+x_off, x_off],
-            y: [y_off, y_off, W+y_off, W+y_off],
-            z: [z_off, z_off, z_off, z_off],
-            i: [0, 0], j: [1, 2], k: [2, 3],
-            color: adjustColor(color, -0.4),
-            opacity: 0.1,
-            hoverinfo: 'none',
-            showlegend: false,
-            lighting: { ambient: 0.1, diffuse: 0.7, specular: 0.2, roughness: 0.5, fresnel: 0.1 },
-            lightposition: { x: 100, y: 200, z: 0 }
-        });
+    const PLOT_CONFIG = { responsive: true, displaylogo: false, locale: 'pt-BR', modeBarButtonsToRemove: ['resetCameraLastSave3d'] };
 
-        return traces;
+    function drawPlot(traces, layout) {
+      if (typeof Plotly === 'undefined') return;
+      Plotly.react('plot-area', traces, layout, PLOT_CONFIG);
     }
 
     function renderRodotrem3D(placements1, placements2, finalLeftovers, dims) {
-        const L_semi = dims.L, W = dims.W, H = dims.H, gap = dims.gap;
-        const L_total_visual = (2 * L_semi) + gap;
-        let allTraces = [];
-        const offset2_X = L_semi + gap;
-
-        allTraces.push(...containerWireframe(L_semi, W, H, PRIMARY_COLOR, 'Semirreboque 1'));
-        allTraces.push(...renderBlocks(placements1, { x: 0, y: 0, z: 0 }));
-
-        allTraces.push(...containerWireframe(L_semi, W, H, PRIMARY_COLOR, 'Semirreboque 2', {x: offset2_X, y: 0, z: 0}));
-        allTraces.push(...renderBlocks(placements2, { x: offset2_X, y: 0, z: 0 }));
-
-        const allPlacements = [...placements1, ...placements2];
-
-        if(finalLeftovers.length){
-          const lx = [], ly = [], lz = [], texts = [];
-          const L_axis = L_total_visual * 1.05;
-          finalLeftovers.forEach((b,i)=>{
-            lx.push(L_axis + 0.5);
-            ly.push(W/2);
-            lz.push(H - (i * 0.1));
-            texts.push(`${b.code} (Bloqueado: ${b.stackCount} blocos - Alt: ${b.blockHeight.toFixed(2)}m)`);
-          });
-          allTraces.push({type:'scatter3d', mode:'markers+text', x:lx, y:ly, z:lz, text:texts, marker:{size:6,color: DANGER_COLOR}, textposition:'middle right', name:'Sobras',
-             textfont: { color: TEXT_DARK_COLOR, size: 10, family: 'Inter, sans-serif' }
-          });
-        }
-
-        const L_axis_max = L_total_visual + (finalLeftovers.length > 0 ? 1 : 0);
-        const maxDim = Math.max(L_axis_max, W, H) * 1.1;
-        const aspect = {x:L_axis_max/maxDim, y:W/maxDim, z:H/maxDim};
-        const layout = {
-            scene: {
-                aspectmode:'manual', aspectratio:aspect,
-                xaxis:{title:{text:'Comprimento (m)', font:{color:TEXT_DARK_COLOR}}, showgrid:false, zeroline:false, backgroundcolor:'transparent', tickfont:{color:TEXT_DARK_COLOR}, range:[0,L_axis_max]},
-                yaxis:{title:{text:'Largura (m)', font:{color:TEXT_DARK_COLOR}}, showgrid:false, zeroline:false, backgroundcolor:'transparent', tickfont:{color:TEXT_DARK_COLOR}, range:[0,W]},
-                zaxis:{title:{text:'Altura (m)', font:{color:TEXT_DARK_COLOR}}, showgrid:false, zeroline:false, backgroundcolor:'transparent', tickfont:{color:TEXT_DARK_COLOR}, range:[0,H]},
-                camera: {
-                    eye: {x: 1.5, y: 1.5, z: 0.8},
-                    center: {x: 0, y: 0, z: -0.1},
-                    up: {x: 0, y: 0, z: 1}
-                }
-            },
-            margin:{l:0,r:0,t:20,b:0},
-            paper_bgcolor: '#FFFFFF',
-            plot_bgcolor: '#FFFFFF',
-            font: {
-                color: TEXT_DARK_COLOR,
-                family: 'Inter, sans-serif'
-            },
-            dragmode: 'turntable'
-        };
-
-        if (typeof Plotly !== 'undefined') {
-            Plotly.newPlot('plot-area', allTraces, layout, {responsive:true});
-        }
-
-        return {placements: allPlacements, leftovers: finalLeftovers};
+      const L = dims.L, W = dims.W, H = dims.H, gap = dims.gap;
+      const offset2 = L + gap;
+      const legend = new Set();
+      const traces = [
+        ...containerWireframe(L, W, H, 'Semirreboque 1'),
+        ...renderBlocks(placements1, { x: 0, y: 0, z: 0 }, legend),
+        ...containerWireframe(L, W, H, 'Semirreboque 2', { x: offset2, y: 0, z: 0 }),
+        ...renderBlocks(placements2, { x: offset2, y: 0, z: 0 }, legend)
+      ];
+      drawPlot(traces, plotLayout(2 * L + gap, W, H));
+      return { placements: [...placements1, ...placements2], leftovers: finalLeftovers };
     }
 
     function renderContainer3D(packingResult, container) {
-        const {placements, leftovers} = packingResult;
-        const L = container.length, W = container.width, H = container.height;
-        let traces = [];
-        traces.push(...containerWireframe(L, W, H));
-        traces.push(...renderBlocks(placements));
-
-        if(leftovers.length){
-          const lx = [], ly = [], lz = [], texts = [];
-          const L_visual = L * 1.1 + (leftovers.length > 0 ? 1 : 0);
-          leftovers.forEach((b,i)=>{
-            lx.push(L_visual + 0.5);
-            ly.push(W/2);
-            lz.push(H - (i * 0.1));
-            texts.push(`${b.code} (Bloqueado: ${b.stackCount} blocos - Alt: ${b.blockHeight.toFixed(2)}m)`);
-          });
-          traces.push({type:'scatter3d', mode:'markers+text', x:lx, y:ly, z:lz, text:texts, marker:{size:6,color: DANGER_COLOR}, textposition:'middle right', name:'Sobras',
-             textfont: { color: TEXT_DARK_COLOR, size: 10, family: 'Inter, sans-serif' }
-          });
-        }
-
-        const L_axis_max = L * 1.1 + (leftovers.length > 0 ? 1.5 : 0);
-        const maxDim = Math.max(L_axis_max, W, H) * 1.1;
-        const aspect = {x:L_axis_max/maxDim, y:W/maxDim, z:H/maxDim};
-
-        const layout = {
-          scene: {
-            aspectmode:'manual', aspectratio:aspect,
-            xaxis:{title:{text:'Comprimento (m)', font:{color:TEXT_DARK_COLOR}}, showgrid:false, zeroline:false, backgroundcolor:'transparent', tickfont:{color:TEXT_DARK_COLOR}, range:[0,L_axis_max]},
-            yaxis:{title:{text:'Largura (m)', font:{color:TEXT_DARK_COLOR}}, showgrid:false, zeroline:false, backgroundcolor:'transparent', tickfont:{color:TEXT_DARK_COLOR}, range:[0,W]},
-            zaxis:{title:{text:'Altura (m)', font:{color:TEXT_DARK_COLOR}}, showgrid:false, zeroline:false, backgroundcolor:'transparent', tickfont:{color:TEXT_DARK_COLOR}, range:[0,H]},
-            camera: {
-                eye: {x: 1.5, y: 1.5, z: 0.8},
-                center: {x: 0, y: 0, z: -0.1},
-                up: {x: 0, y: 0, z: 1}
-            }
-          },
-          margin:{l:0,r:0,t:20,b:0},
-          paper_bgcolor: '#FFFFFF',
-          plot_bgcolor: '#FFFFFF',
-          font: {
-              color: TEXT_DARK_COLOR,
-              family: 'Inter, sans-serif'
-          },
-          dragmode: 'turntable'
-        };
-
-        if (typeof Plotly !== 'undefined') {
-            Plotly.newPlot('plot-area', traces, layout, {responsive:true});
-        }
-
-        return {placements, leftovers};
+      const { placements, leftovers } = packingResult;
+      const traces = [...containerWireframe(container.length, container.width, container.height), ...renderBlocks(placements)];
+      drawPlot(traces, plotLayout(container.length, container.width, container.height));
+      return { placements, leftovers };
     }
 
-    function buildStats(placements, leftovers, container, containerType){
-      const maxVehicleWeight = VEHICLE_DIMENSIONS[containerType].max_weight_kg;
+    // ---------- Medidor e avisos ----------
+    function setGauge(id, pct) {
+      const g = document.getElementById(id);
+      g.querySelector('.gauge-barra').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      g.dataset.estado = pct > 100 ? 'alerta' : (pct > 90 ? 'atencao' : '');
+    }
 
-      const placedPaletes = placements.reduce((s,p)=> s + (p.stackCount||0), 0);
-      const totalPaletes = placedPaletes + leftovers.reduce((s,p)=> s + (p.stackCount||0), 0);
-      const usedVolume = placements.reduce((s,p)=> s + (p.length_m*p.width_m*p.height_m), 0);
+    function buildStats(placements, leftovers, container, containerType) {
+      const dims = VEHICLE_DIMENSIONS[containerType];
+      const maxWeight = dims.max_weight_kg;
+      const placed = placements.reduce((s, p) => s + (p.stackCount || 0), 0);
+      const total = placed + leftovers.reduce((s, p) => s + (p.stackCount || 0), 0);
+      const usedVolume = placements.reduce((s, p) => s + p.length_m * p.width_m * p.height_m, 0);
+      const totalWeight = placements.reduce((s, p) => s + p.max_weight_kg * p.stackCount, 0);
 
-      const totalWeight = placements.reduce((s,p)=> s + (p.max_weight_kg * p.stackCount), 0);
+      let L = container.length, W = container.width, H = container.height;
+      if (containerType === 'rodo') { L = dims.L * dims.count; W = dims.W; H = dims.H; }
+      const capVolume = L * W * H;
+      const volPct = capVolume > EPSILON ? usedVolume / capVolume * 100 : 0;
+      const weightPct = maxWeight > 0 ? totalWeight / maxWeight * 100 : 0;
+      const isCustom = containerType === 'custom';
 
-      let L_calc = container.length;
-      let W_calc = container.width;
-      let H_calc = container.height;
-      let typeName = document.getElementById("container_type").options[document.getElementById("container_type").selectedIndex].text;
+      document.getElementById('vol-pct').textContent = `${nf(volPct, 1)}%`;
+      document.getElementById('vol-used').textContent = `${nf(usedVolume, 2)} m³`;
+      document.getElementById('vol-cap').textContent = `de ${nf(capVolume, 2)} m³`;
+      setGauge('vol-gauge', volPct);
 
-      if (containerType === 'rodo') {
-          const dims = VEHICLE_DIMENSIONS['rodo'];
-          L_calc = dims.L * dims.count;
-          W_calc = dims.W;
-          H_calc = dims.H;
+      document.getElementById('peso-val').innerHTML = `${nf(totalWeight)} <small>kg</small>`;
+      document.getElementById('peso-pct').textContent = isCustom ? 'sem limite definido' : `${nf(weightPct, 1)}% do limite`;
+      document.getElementById('peso-cap').textContent = isCustom ? '' : `limite ${nf(maxWeight)} kg`;
+      setGauge('peso-gauge', isCustom ? 0 : weightPct);
+      document.querySelector('#peso-gauge .gauge-limite').style.display = isCustom ? 'none' : '';
+
+      document.getElementById('pilhas-val').textContent = `${nf(placed)} / ${nf(total)}`;
+      const sobras = total - placed;
+      const sobrasEl = document.getElementById('sobras-val');
+      sobrasEl.textContent = nf(sobras);
+      sobrasEl.classList.toggle('ruim', sobras > 0);
+
+      // Avisos: excesso de peso e o que não coube, com o motivo
+      const msgs = [];
+      if (!isCustom && totalWeight > maxWeight) {
+        msgs.push(`<strong>Peso acima do limite.</strong> A carga soma ${nf(totalWeight)} kg e o ${esc(dims.name.toLowerCase())} suporta ${nf(maxWeight)} kg. Retire ${nf(totalWeight - maxWeight)} kg ou escolha outro veículo.`);
       }
-
-      const containerVol = L_calc * W_calc * H_calc;
-      const usagePercent = containerVol > EPSILON ? (usedVolume / containerVol) * 100 : 0;
-      const placedPercent = totalPaletes > 0 ? (placedPaletes / totalPaletes) * 100 : 0;
-      const stacksLostByArea = leftovers.filter(b => (b.blockHeight <= H_calc + EPSILON)).reduce((s,p)=> s + (p.stackCount||0), 0);
-
-      const isOverweight = totalWeight > maxVehicleWeight;
-      const weightColor = isOverweight ? DANGER_COLOR : (totalWeight > maxVehicleWeight * 0.9 ? '#ffc107' : SUCCESS_COLOR);
-
-      const newStatsHTML = `
-        <strong><i class="bi bi-bar-chart-fill"></i> Resumo Compacto (${typeName})</strong>
-
-        <div style="
-          display: grid;
-          grid-template-columns: 1fr 1fr 1fr;
-          gap: 10px;
-          margin-top: 15px;
-          text-align: center;
-          border-top: 1px solid ${BORDER_COLOR};
-          padding-top: 10px;
-        ">
-          <div>
-              <span style="font-weight: 700; color: ${PRIMARY_COLOR}; font-size: 11px;">PILHAS ALOCADAS</span>
-              <p style="margin: 3px 0; font-size: 16px; font-weight: 800; color: ${placedPercent > 80 ? SUCCESS_COLOR : '#ffc107'};">
-                  ${placedPaletes} / ${totalPaletes}
-              </p>
-              <span style="font-size: 12px; color: ${TEXT_DARK_COLOR};">${placedPercent.toFixed(1)}%</span>
-          </div>
-
-          <div style="border-left: 1px solid ${BORDER_COLOR}; padding-left: 10px;">
-              <span style="font-weight: 700; color: ${PRIMARY_COLOR}; font-size: 11px;">VOLUME UTILIZADO</span>
-              <p style="margin: 3px 0; font-size: 16px; font-weight: 800; color: ${usagePercent > 75 ? SUCCESS_COLOR : '#ffc107'};">
-                  ${usedVolume.toFixed(2)} m³
-              </p>
-              <span style="font-size: 12px; color: ${TEXT_DARK_COLOR};">${usagePercent.toFixed(1)}%</span>
-          </div>
-
-          <div style="border-left: 1px solid ${BORDER_COLOR}; padding-left: 10px;">
-              <span style="font-weight: 700; color: ${PRIMARY_COLOR}; font-size: 11px;">PESO TOTAL (Kg)</span>
-              <p style="margin: 3px 0; font-size: 16px; font-weight: 800; color: ${weightColor};">
-                  ${totalWeight.toFixed(0)} Kg
-              </p>
-              <span style="font-size: 12px; color: ${TEXT_DARK_COLOR};">Limite: ${maxVehicleWeight.toLocaleString('pt-BR')} Kg</span>
-          </div>
-        </div>
-
-        ${isOverweight ? `
-            <p style="margin: 10px 0 0 0; font-weight: 700; padding-top: 6px; color: ${DANGER_COLOR}; background-color: var(--color-danger-light); padding: 5px; border-radius: 4px; border: 1px solid ${DANGER_COLOR};">
-                <i class="bi bi-exclamation-octagon-fill"></i> <strong>ALERTA DE PESO:</strong> Limite de ${maxVehicleWeight.toLocaleString('pt-BR')} Kg <strong>EXCEDIDO</strong>!
-            </p>
-        ` : ''}
-
-        <p style="
-          margin: ${isOverweight ? '5px' : '10px'} 0 0 0;
-          font-weight: 600;
-          border-top: ${isOverweight ? 'none' : '1px dashed ' + BORDER_COLOR};
-          padding-top: 6px;
-          color: ${stacksLostByArea > 0 ? DANGER_COLOR : SUCCESS_COLOR};
-        ">
-          <i class="bi bi-exclamation-triangle-fill"></i> Sobras/Perdas de Área: ${stacksLostByArea} Pilhas
-        </p>
-      `;
-
-      document.getElementById("stats").innerHTML = newStatsHTML;
+      if (leftovers.length) {
+        const grouped = {};
+        leftovers.forEach(b => {
+          const k = b.code || '(sem código)';
+          grouped[k] = grouped[k] || { pilhas: 0, altura: false };
+          grouped[k].pilhas += b.stackCount;
+          if (b.blockHeight > H + EPSILON) grouped[k].altura = true;
+        });
+        const itens = Object.entries(grouped).map(([k, g]) =>
+          `<li><b>${esc(k)}</b>: ${nf(g.pilhas)} ${g.pilhas === 1 ? 'bloco' : 'blocos'} ${g.altura ? '(mais alto que o espaço)' : '(faltou área no piso)'}</li>`).join('');
+        msgs.push(`<strong>Parte da carga ficou de fora.</strong><ul>${itens}</ul>`);
+      }
+      const aviso = document.getElementById('aviso');
+      aviso.innerHTML = msgs.length ? `<i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i><div>${msgs.join('<br>')}</div>` : '';
+      aviso.classList.toggle('ativo', msgs.length > 0);
     }
 
-    function planCargo(){
+    // ---------- Orquestração ----------
+    let planTimer = null;
+    function setLoading(isLoading) {
+      const btn = document.getElementById("plan-btn");
+      btn.disabled = isLoading;
+      btn.setAttribute('aria-busy', String(isLoading));
+      document.getElementById('plot-loading-overlay').classList.toggle('ativo', isLoading);
+    }
+
+    function planCargo() {
+      clearTimeout(planTimer);
       setLoading(true);
-
-      setTimeout(() => {
-          const containerType = document.getElementById("container_type").value;
-          let result = {placements: [], leftovers: []};
-          const products = getProductsFromTable();
-
-          const H_max = Number(document.getElementById("container_height").value)||20;
-
-          const allStacks = generatePalletStacks(products, H_max, DEFAULT_PALLET_H);
-          let container;
-
-          if (containerType === 'rodo') {
-              const dims = VEHICLE_DIMENSIONS['rodo'];
-              const semi_container = { length: dims.L, width: dims.W, height: dims.H };
-
-              const {placements: placements1, leftovers: remainingStacks} = packStacksInArea(allStacks.slice(), semi_container);
-              const {placements: placements2, leftovers: finalLeftovers} = packStacksInArea(remainingStacks, semi_container);
-
-              result = renderRodotrem3D(placements1, placements2, finalLeftovers, dims);
-              container = semi_container;
-
-          } else {
-              container = {
-                length: Number(document.getElementById("container_length").value)||20,
-                width: Number(document.getElementById("container_width").value)||20,
-                height: Number(document.getElementById("container_height").value)||20
-              };
-
-              const packingResult = packStacksInArea(allStacks, container);
-              result = renderContainer3D(packingResult, container);
-          }
-
-          buildStats(result.placements, result.leftovers, container, containerType);
-
-          setLoading(false);
-      }, 0);
+      planTimer = setTimeout(() => requestAnimationFrame(() => setTimeout(runPlan, 0)), 30);
     }
 
-    // --- Event Listeners ---
+    function runPlan() {
+      {
+        const containerType = currentVehicle;
+        const products = getProductsFromTable();
+        const H_max = Number(document.getElementById("container_height").value) || 20;
+        const allStacks = generatePalletStacks(products, H_max, DEFAULT_PALLET_H);
+        let result, container;
+
+        if (containerType === 'rodo') {
+          const dims = VEHICLE_DIMENSIONS.rodo;
+          container = { length: dims.L, width: dims.W, height: dims.H };
+          const r1 = packStacksInArea(allStacks.slice(), container);
+          const r2 = packStacksInArea(r1.leftovers, container);
+          result = renderRodotrem3D(r1.placements, r2.placements, r2.leftovers, dims);
+        } else {
+          container = {
+            length: Number(document.getElementById("container_length").value) || 20,
+            width: Number(document.getElementById("container_width").value) || 20,
+            height: Number(document.getElementById("container_height").value) || 20
+          };
+          result = renderContainer3D(packStacksInArea(allStacks, container), container);
+        }
+
+        document.getElementById('plot-empty').classList.toggle('ativo', products.length === 0);
+        document.getElementById('visor-sub').textContent = products.length
+          ? `${VEHICLE_DIMENSIONS[containerType].name} · arraste para girar, role para aproximar`
+          : VEHICLE_DIMENSIONS[containerType].name;
+        buildStats(result.placements, result.leftovers, container, containerType);
+        setLoading(false);
+      }
+    }
+
+    // ---------- Eventos ----------
     document.getElementById("plan-btn").addEventListener("click", planCargo);
     document.getElementById("load-sample-btn").addEventListener("click", loadSampleRows);
-    document.getElementById("download-sample").addEventListener("click", function(){
-      const csv="code,description,quantity_und,capacity_per_stack,pallet_length_m,pallet_width_m,pallet_height_m,max_stack,und_weight_kg\n"+
-                "P001,Caixa Euro 1.2x0.8,1000,50,1.2,0.8,2.4,2,15\n"+
-                "P002,Palete PBR 1.0x1.2,300,30,1.0,1.2,1.6,3,10\n"+
-                "P003,Caixa Pequena 500 und,500,100,0.6,0.4,1.2,4,2\n";
-      const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement("a"); a.href=url; a.download="sample_data_logiplan.csv"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-    });
+    document.querySelector('[data-action="sample"]').addEventListener("click", loadSampleRows);
     document.getElementById("clear-rows").addEventListener("click", clearRows);
+    document.getElementById("add-row").addEventListener("click", () => {
+      const tr = addRow();
+      tr.querySelector('[name="code"]').focus();
+    });
+    document.getElementById("products_form").addEventListener("submit", e => { e.preventDefault(); planCargo(); });
+
+    const tbody = document.querySelector("#products_table tbody");
+    tbody.addEventListener("click", e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const row = btn.closest('tr');
+      if (btn.dataset.action === 'edit') openPalletDialog(row);
+      if (btn.dataset.action === 'remove') {
+        const next = row.nextElementSibling || row.previousElementSibling;
+        const snap = snapshotRows();
+        const code = row.querySelector('[name="code"]').value || 'sem código';
+        row.remove();
+        showToast(`Item ${code} removido.`, snap);
+        showEmptyTable();
+        (next?.querySelector('[data-action="remove"]') || document.getElementById('add-row')).focus();
+        planCargo();
+      }
+    });
+    tbody.addEventListener("change", e => {
+      const el = e.target;
+      if (el.name === 'code') return fetchProductDetails(el);
+      if (['quantity_und', 'capacity_per_stack', 'max_stack'].includes(el.name)) planCargo();
+    });
+    tbody.addEventListener("input", e => {
+      if (['quantity_und', 'capacity_per_stack'].includes(e.target.name)) refreshRowSummary(e.target.closest('tr'));
+    });
+
+    ['container_length', 'container_width', 'container_height'].forEach(id =>
+      document.getElementById(id).addEventListener('change', planCargo));
+
+    dlg.addEventListener('click', e => { if (e.target.closest('[data-close]') || e.target === dlg) dlg.close(); });
+    dlgFields.forEach(f => f.addEventListener('input', updateDialogSummary));
+    document.getElementById('pallet-edit-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (savePalletDimensions()) dlg.close();
+    });
+
+    document.getElementById("download-sample").addEventListener("click", () => {
+      const csv = "code,description,quantity_und,capacity_per_stack,pallet_length_m,pallet_width_m,pallet_height_m,max_stack,und_weight_kg\n" +
+        "PAL-A,Palete de produtos,10,1,1.20,1.00,1.75,1,950\n" +
+        "CX-B,Caixa de módulos pequenos,1000,100,1.15,1.43,0.80,2,5\n" +
+        "VAZIO,Palete vazio,20,1,1.20,1.00,0.15,15,20\n";
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      const a = Object.assign(document.createElement("a"), { href: url, download: "modelo_logiplan.csv" });
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('toast-undo').addEventListener('click', () => {
+      if (undoSnapshot) restoreRows(undoSnapshot);
+      hideToast();
+    });
+
+    // Importação de CSV no formato do modelo (aceita vírgula ou ponto e vírgula)
+    const CSV_COLS = ['code', 'description', 'quantity_und', 'capacity_per_stack', 'pallet_length_m', 'pallet_width_m', 'pallet_height_m', 'max_stack', 'und_weight_kg'];
+    document.getElementById('import-csv').addEventListener('click', () => document.getElementById('csv-file').click());
+    document.getElementById('csv-file').addEventListener('change', async e => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const lines = (await file.text()).replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) { showToast('O arquivo não tem linhas de itens. Use o modelo CSV como base.', null); return; }
+      const sep = lines[0].includes(';') ? ';' : ',';
+      const head = lines[0].split(sep).map(h => h.trim().toLowerCase());
+      const missing = CSV_COLS.filter(c => !head.includes(c));
+      if (missing.length) { showToast(`Faltam colunas no CSV: ${missing.join(', ')}.`, null); return; }
+      const num = v => Number(String(v ?? '').trim().replace(',', '.'));
+      const rows = lines.slice(1).map(l => {
+        const cells = l.split(sep), o = {};
+        head.forEach((h, i) => o[h] = (cells[i] ?? '').trim());
+        CSV_COLS.slice(2).forEach(c => o[c] = num(o[c]));
+        return o;
+      });
+      const snap = snapshotRows();
+      restoreRows(rows);
+      showToast(`${rows.length} ${rows.length === 1 ? 'item importado' : 'itens importados'} de ${file.name}.`, snap);
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
-      // MODO DEMONSTRAÇÃO: carrega direto os dados de amostra locais (sem tentar acessar API/banco)
-      loadSampleRows();
+      renderVehicleList();
       updateContainerDimensions();
+      loadSampleRows();   // MODO DEMONSTRAÇÃO: abre já com a amostra local
     });
-    </script>
+  </script>
 </body>
 </html>
